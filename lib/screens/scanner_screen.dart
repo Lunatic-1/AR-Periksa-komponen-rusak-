@@ -11,6 +11,8 @@ import 'dart:io';
 import 'package:ar_maintenance/screens/result_screen.dart';
 import 'package:ar_maintenance/services/ai_service.dart';
 import 'package:ar_maintenance/services/camera_service.dart';
+import 'package:ar_maintenance/models/scan_history_entry.dart';
+import 'package:ar_maintenance/services/history_service.dart';
 import 'package:ar_maintenance/models/component_model.dart';
 import 'package:ar_maintenance/widgets/scan_overlay.dart';
 import 'package:camera/camera.dart';
@@ -93,6 +95,14 @@ class _ScannerScreenState extends State<ScannerScreen> {
       );
       return;
     }
+    await const HistoryService().add(
+      ScanHistoryEntry(
+        label: result.label,
+        confidence: result.confidence,
+        scannedAt: DateTime.now(),
+      ),
+    );
+    if (!mounted) return;
     await Navigator.push(
       context,
       MaterialPageRoute(

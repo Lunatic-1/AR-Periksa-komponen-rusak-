@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../models/scan_history_entry.dart';
+import '../services/history_service.dart';
 import 'maintenance_screen.dart';
 import 'scanner_screen.dart';
 
@@ -19,12 +21,23 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   int _currentIndex = 0;
+  late Future<List<ScanHistoryEntry>> _history;
 
-  void _openScanner() {
-    Navigator.push(
+  @override
+  void initState() {
+    super.initState();
+    _history = const HistoryService().load();
+  }
+
+  Future<void> _openScanner() async {
+    await Navigator.push(
       context,
       MaterialPageRoute(builder: (_) => const ScannerScreen()),
     );
+    if (!mounted) return;
+    setState(() {
+      _history = const HistoryService().load();
+    });
   }
 
   @override
@@ -99,6 +112,8 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                     const SizedBox(height: 14),
                     _steps(wide),
+                    const SizedBox(height: 28),
+                    _historySection(),
                     const SizedBox(height: 24),
                     _note(),
                   ],
@@ -345,6 +360,71 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+  Widget _historySection() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            const Expanded(
+              child: _SectionTitle(
+                title: 'Riwayat scan terakhir',
+                subtitle: 'Tersimpan di perangkat ini, maksimal 50 catatan.',
+              ),
+            ),
+            TextButton.icon(
+              onPressed: () async {
+                await const HistoryService().clear();
+                if (!mounted) return;
+                setState(() {
+                  _history = const HistoryService().load();
+                });
+              },
+              icon: const Icon(Icons.delete_outline_rounded, size: 18),
+              label: const Text('Hapus'),
+            ),
+          ],
+        ),
+        const SizedBox(height: 14),
+        FutureBuilder<List<ScanHistoryEntry>>(
+          future: _history,
+          builder: (context, snapshot) {
+            if (snapshot.connectionState == ConnectionState.waiting) {
+              return const Padding(
+                padding: EdgeInsets.all(18),
+                child: Center(child: CircularProgressIndicator()),
+              );
+            }
+            final entries = snapshot.data ?? const <ScanHistoryEntry>[];
+            if (entries.isEmpty) {
+              return Container(
+                padding: const EdgeInsets.all(18),
+                decoration: BoxDecoration(
+                  color: _surface,
+                  borderRadius: BorderRadius.circular(18),
+                  border: Border.all(color: _border),
+                ),
+                child: const Text(
+                  'Belum ada riwayat. Hasil pemeriksaan pertamamu '
+                  'akan muncul di sini.',
+                  style: TextStyle(color: _muted, height: 1.45),
+                ),
+              );
+            }
+            return Column(
+              children: [
+                for (final entry in entries.take(5)) ...[
+                  _HistoryRow(entry: entry),
+                  const SizedBox(height: 10),
+                ],
+              ],
+            );
+          },
+        ),
+      ],
+    );
+  }
+
   Widget _note() {
     return Container(
       padding: const EdgeInsets.all(18),
@@ -499,6 +579,67 @@ class _StepCard extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           Text(text, style: const TextStyle(color: _muted, height: 1.45)),
+        ],
+      ),
+    );
+  }
+}
+
+class _HistoryRow extends StatelessWidget {
+  final ScanHistoryEntry entry;
+
+  const _HistoryRow({required this.entry});
+
+  @override
+  Widget build(BuildContext context) {
+    final color = entry.isDamaged
+        ? const Color(0xFFEF4444)
+        : const Color(0xFF10B981);
+    final time = entry.scannedAt;
+    final stamp =
+        '${time.day.toString().padLeft(2, '0')}/'
+        '${time.month.toString().padLeft(2, '0')}/${time.year} '
+        '${time.hour.toString().padLeft(2, '0')}:'
+        '${time.minute.toString().padLeft(2, '0')}';
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+      decoration: BoxDecoration(
+        color: _surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: _border),
+      ),
+      child: Row(
+        children: [
+          Icon(
+            entry.isDamaged
+                ? Icons.warning_rounded
+                : Icons.check_circle_rounded,
+            color: color,
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  '${entry.component} - '
+                  '${entry.isDamaged ? 'Rusak' : 'Normal'}',
+                  style: const TextStyle(
+                    color: _text,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                Text(
+                  stamp,
+                  style: const TextStyle(color: _muted, fontSize: 12),
+                ),
+              ],
+            ),
+          ),
+          Text(
+            '${(entry.confidence * 100).toStringAsFixed(1)}%',
+            style: TextStyle(color: color, fontWeight: FontWeight.bold),
+          ),
         ],
       ),
     );

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../data/sample_components.dart';
+import '../data/component_guides.dart';
 import '../widgets/maintenance_card.dart';
 
 class MaintenanceScreen extends StatefulWidget {

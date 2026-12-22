@@ -18,19 +18,9 @@ import 'package:flutter/services.dart';
 import 'package:image/image.dart' as img;
 import 'package:tflite_flutter/tflite_flutter.dart';
 
-class DetectionResult {
-  final String label; // contoh: 'GPU_damaged'
-  final double confidence; // 0.0 - 1.0
-  final bool isDamaged; // true kalau label berakhiran '_damaged'
-  final String component; // 'FAN', 'GPU', atau 'RAM'
+import '../models/detection_result.dart';
 
-  const DetectionResult({
-    required this.label,
-    required this.confidence,
-    required this.isDamaged,
-    required this.component,
-  });
-}
+export '../models/detection_result.dart';
 
 class AiService {
   Interpreter? _interpreter;
@@ -130,15 +120,9 @@ class AiService {
       if (scores[i] > scores[bestIndex]) bestIndex = i;
     }
 
-    final label = _labels[bestIndex];
-    final component = label.split('_').first; // FAN / GPU / RAM
-    final isDamaged = label.endsWith('_damaged');
-
     return DetectionResult(
-      label: label,
+      label: _labels[bestIndex],
       confidence: scores[bestIndex],
-      isDamaged: isDamaged,
-      component: component,
     );
   }
 

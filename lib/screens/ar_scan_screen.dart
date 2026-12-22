@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../services/ar_service.dart';
+
 /// Halaman informasi mode AR.
 ///
 /// Visualisasi AR belum menjadi bagian dari aplikasi yang dipakai
@@ -28,7 +30,7 @@ class ARScanScreen extends StatelessWidget {
           onPressed: () => Navigator.pop(context),
         ),
       ),
-      body: const Center(
+      body: Center(
         child: Padding(
           padding: EdgeInsets.all(24),
           child: Column(
@@ -51,10 +53,7 @@ class ARScanScreen extends StatelessWidget {
               ),
               SizedBox(height: 10),
               Text(
-                'Fungsi yang sudah berjalan adalah pemeriksaan '
-                'komponen dari foto dengan model MobileNetV2. '
-                'Visualisasi AR akan ditambahkan setelah model 3D '
-                'komponen siap.',
+                const ArService().unavailableReason,
                 textAlign: TextAlign.center,
                 style: TextStyle(color: Color(0xFFCBD5E1), height: 1.45),
               ),

@@ -1,4 +1,4 @@
-import '../data/sample_components.dart';
+import '../data/component_guides.dart';
 import '../models/component_model.dart';
 
 /// Akses data panduan komponen yang tersimpan di aplikasi.
