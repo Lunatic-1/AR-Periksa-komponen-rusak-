@@ -1,0 +1,6 @@
+FAN_damaged
+FAN_normal
+GPU_damaged
+GPU_normal
+RAM_damaged
+RAM_normal

@@ -36,7 +36,7 @@ class ARMaintenanceApp extends StatelessWidget {
         ),
         appBarTheme: const AppBarTheme(
           backgroundColor: Color(0xFF0F172A),
-          elevation: 0,
+          elevation: 0, 
           centerTitle: false,
         ),
       ),

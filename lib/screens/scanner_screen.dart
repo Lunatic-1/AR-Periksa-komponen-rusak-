@@ -1,10 +1,21 @@
-import 'package:flutter/material.dart';
+// Versi DESKTOP (Windows) dari scanner_screen.dart.
+// Bedanya dari versi integrasi HP:
+//   1. Ada tombol "Pilih Foto" (file_selector) sebagai jalur utama.
+//   2. Kamera dicoba, tapi kalau gagal/tidak ada, aplikasi TIDAK
+//      crash (versi lama bisa crash di CameraPreview kalau
+//      kamera kosong). Tombol kamera hanya muncul kalau siap.
+// Model dan AiService tidak berubah.
+
+import 'dart:io';
+
+import 'package:ar_maintenance/screens/result_screen.dart';
+import 'package:ar_maintenance/services/ai_service.dart';
+import 'package:ar_maintenance/data/sample_components.dart';
+import 'package:ar_maintenance/models/component_model.dart';
+import 'package:ar_maintenance/widgets/scan_overlay.dart';
 import 'package:camera/camera.dart';
-import '../data/sample_components.dart';
-import '../models/component_model.dart';
-import '../widgets/scan_overlay.dart';
-import 'ar_scan_screen.dart';
-import 'result_screen.dart';
+import 'package:file_selector/file_selector.dart' as fs;
+import 'package:flutter/material.dart';
 
 class ScannerScreen extends StatefulWidget {
   const ScannerScreen({super.key});
@@ -15,272 +26,248 @@ class ScannerScreen extends StatefulWidget {
 
 class _ScannerScreenState extends State<ScannerScreen> {
   CameraController? _cameraController;
-  bool _isCameraInitialized = false;
+  Future<void>? _initializeControllerFuture;
   bool _isAnalyzing = false;
-  Component _simulatedDetectedComponent = sampleComponents[1]; // GPU default
+  bool _cameraReady = false;
+  String? _cameraError;
+  bool _isModelReady = false;
+  String _modelStatus = 'Memuat model...';
+
+  final AiService _aiService = AiService();
 
   @override
   void initState() {
     super.initState();
-    _initCamera();
+    _initializeCamera();
+    _loadModel();
   }
 
-  Future<void> _initCamera() async {
+  Future<void> _loadModel() async {
+    try {
+      await _aiService.loadModel();
+      if (!mounted) return;
+      setState(() {
+        _isModelReady = true;
+        _modelStatus = 'Model siap';
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _modelStatus = 'Model gagal dimuat: $e');
+    }
+  }
+
+  Future<void> _initializeCamera() async {
+    // Desktop: webcam bisa saja tidak ada / plugin kamera gagal.
+    // Kegagalan kamera TIDAK boleh bikin aplikasi crash, karena
+    // jalur utama di desktop adalah memilih file foto.
     try {
       final cameras = await availableCameras();
-      if (cameras.isNotEmpty) {
-        _cameraController = CameraController(
-          cameras.first,
-          ResolutionPreset.medium,
-          enableAudio: false,
-        );
-        await _cameraController!.initialize();
+      if (cameras.isEmpty) {
         if (mounted) {
-          setState(() {
-            _isCameraInitialized = true;
-          });
+          setState(() => _cameraError = 'Kamera tidak ditemukan');
         }
+        return;
       }
+      _cameraController = CameraController(
+        cameras.first,
+        ResolutionPreset.high,
+        enableAudio: false,
+      );
+      _initializeControllerFuture = _cameraController!.initialize();
+      await _initializeControllerFuture;
+      if (mounted) setState(() => _cameraReady = true);
     } catch (e) {
-      debugPrint('Kamera tidak tersedia atau simulator: $e');
+      if (mounted) {
+        setState(() => _cameraError = 'Kamera tidak bisa dipakai: $e');
+      }
+    }
+  }
+
+  // Jalur utama desktop: pilih foto komponen dari file, lalu
+  // klasifikasikan bytes-nya langsung (tanpa kamera).
+  Future<void> _pickAndAnalyze() async {
+    if (_isAnalyzing || !_isModelReady) return;
+    const typeGroup = fs.XTypeGroup(
+      label: 'Foto komponen',
+      extensions: <String>['jpg', 'jpeg', 'png', 'bmp', 'webp'],
+    );
+    final fs.XFile? picked =
+        await fs.openFile(acceptedTypeGroups: <fs.XTypeGroup>[typeGroup]);
+    if (picked == null) return; // user batal memilih
+
+    setState(() => _isAnalyzing = true);
+    try {
+      final bytes = await picked.readAsBytes();
+      final result = _aiService.classifyBytes(bytes);
+      if (!mounted) return;
+      await Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (context) => ResultScreen(
+            component: _componentForResult(result),
+            confidence: result.confidence,
+          ),
+        ),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Analisis foto gagal: $e')),
+      );
+    } finally {
+      if (mounted) setState(() => _isAnalyzing = false);
     }
   }
 
   @override
   void dispose() {
     _cameraController?.dispose();
+    _aiService.dispose();
     super.dispose();
   }
 
-  void _switchTargetComponent() {
-    setState(() {
-      final currentIndex = sampleComponents.indexOf(_simulatedDetectedComponent);
-      final nextIndex = (currentIndex + 1) % sampleComponents.length;
-      _simulatedDetectedComponent = sampleComponents[nextIndex];
-    });
+  // Label model (FAN/GPU/RAM) -> data komponen contoh di
+  // lib/data/sample_components.dart, supaya ResultScreen yang sudah
+  // ada bisa dipakai tanpa diubah.
+  Component _componentForResult(DetectionResult result) {
+    final Component base;
+    switch (result.component) {
+      case 'GPU':
+        base = sampleComponents[1]; // GPU RTX 3060
+        break;
+      case 'RAM':
+        base = sampleComponents[0]; // RAM DDR4
+        break;
+      case 'FAN':
+      default:
+        base = sampleComponents[3]; // Fan 120mm
+    }
+    // Status HARUS mengikuti prediksi model, bukan status contoh bawaan.
+    // Tanpa ini GPU_normal tampil "rusak" dan FAN_damaged tampil "sehat".
+    return Component(
+      id: base.id,
+      name: base.name,
+      category: base.category,
+      modelAssetPath: base.modelAssetPath,
+      description: 'Hasil klasifikasi model: ${result.label}',
+      healthStatus:
+          result.isDamaged ? ComponentHealth.damaged : ComponentHealth.good,
+      issueDescription: result.isDamaged
+          ? 'Model mendeteksi indikasi kerusakan pada komponen ini. '
+              'Periksa secara visual sebelum menyimpulkan kerusakan asli.'
+          : 'Model tidak mendeteksi indikasi kerusakan pada foto ini.',
+      maintenanceSteps: base.maintenanceSteps,
+      temperature: base.temperature,
+      usageHours: base.usageHours,
+    );
   }
 
   Future<void> _analyzeFrame() async {
-    setState(() => _isAnalyzing = true);
-    await Future.delayed(const Duration(milliseconds: 900));
-    if (!mounted) return;
-    setState(() => _isAnalyzing = false);
+    if (_isAnalyzing || !_isModelReady) return;
+    final controller = _cameraController;
+    if (controller == null || !controller.value.isInitialized) return;
 
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (_) => ResultScreen(
-          component: _simulatedDetectedComponent,
-          confidence: 0.942,
+    setState(() => _isAnalyzing = true);
+
+    try {
+      // 1. Ambil SATU foto dari kamera (bukan frame video).
+      //    Ini jauh lebih mudah dan stabil daripada menganalisis
+      //    setiap frame secara real-time.
+      final XFile photo = await controller.takePicture();
+
+      // 2. Kirim foto ke model TFLite.
+      final result = await _aiService.classify(File(photo.path));
+
+      if (!mounted) return;
+
+      // 3. Tampilkan hasil ASLI: label + confidence dari model.
+      await Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (context) => ResultScreen(
+            component: _componentForResult(result),
+            confidence: result.confidence,
+          ),
         ),
-      ),
-    );
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Scan gagal: $e')),
+      );
+    } finally {
+      if (mounted) setState(() => _isAnalyzing = false);
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.black,
+      appBar: AppBar(
+        title: const Text('Scan Komponen'),
+        backgroundColor: Colors.black,
+        foregroundColor: Colors.white,
+      ),
       body: Stack(
-        fit: StackFit.expand,
         children: [
-          // Camera viewfinder or simulated feed
-          if (_isCameraInitialized && _cameraController != null)
-            CameraPreview(_cameraController!)
+          if (_cameraReady && _cameraController != null)
+            Positioned.fill(child: CameraPreview(_cameraController!))
           else
-            Container(
-              decoration: const BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [Color(0xFF0F172A), Color(0xFF020617)],
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                ),
-              ),
-              child: const Center(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(Icons.videocam_outlined, size: 64, color: Color(0xFF334155)),
-                    SizedBox(height: 12),
-                    Text(
-                      'Preview Kamera AI Aktif',
-                      style: TextStyle(color: Color(0xFF94A3B8), fontSize: 14),
+            Positioned.fill(
+              child: Container(
+                color: const Color(0xFF0B111E),
+                child: Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(24),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(Icons.photo_library_outlined,
+                            size: 64, color: Colors.white54),
+                        const SizedBox(height: 16),
+                        Text(
+                          _cameraError ??
+                              'Menyiapkan kamera... kalau lama, '
+                                  'langsung pilih foto saja.',
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(color: Colors.white70),
+                        ),
+                      ],
                     ),
-                  ],
+                  ),
                 ),
               ),
             ),
-
-          // Cyber Scan Overlay
-          const ScanOverlay(
-            title: 'YOLOv8 HARDWARE DETECTOR',
-            hint: 'Arahkan kamera ke komponen PC untuk mendeteksi kerusakan',
-          ),
-
-          // Top action bar (Back button & AR shortcut)
+          const ScanOverlay(),
           Positioned(
-            top: 50,
-            left: 16,
-            right: 16,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                CircleAvatar(
-                  backgroundColor: Colors.black54,
-                  child: IconButton(
-                    icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white, size: 18),
-                    onPressed: () => Navigator.pop(context),
-                  ),
-                ),
-                ElevatedButton.icon(
-                  onPressed: () {
-                    Navigator.pushReplacement(
-                      context,
-                      MaterialPageRoute(builder: (_) => const ARScanScreen()),
-                    );
-                  },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF0284C7).withValues(alpha: 0.85),
-                    foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-                  ),
-                  icon: const Icon(Icons.view_in_ar_rounded, size: 16),
-                  label: const Text('Mode AR', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
-                ),
-              ],
-            ),
-          ),
-
-          // Bottom live detection badge and trigger button
-          Positioned(
-            bottom: 30,
-            left: 20,
-            right: 20,
+            left: 0,
+            right: 0,
+            bottom: 32,
             child: Column(
               children: [
-                // Live Detected Component Chip
-                GestureDetector(
-                  onTap: _switchTargetComponent,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF0F172A).withValues(alpha: 0.9),
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(
-                        color: _simulatedDetectedComponent.healthStatus == ComponentHealth.damaged
-                            ? const Color(0xFFEF4444)
-                            : const Color(0xFF00F2FE),
-                        width: 1.2,
-                      ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.4),
-                          blurRadius: 10,
-                        ),
-                      ],
-                    ),
-                    child: Row(
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.all(8),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFF1E293B),
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                          child: const Icon(Icons.memory_rounded, color: Color(0xFF00F2FE), size: 20),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Row(
-                                children: [
-                                  Text(
-                                    'TERDETEKSI (${(_simulatedDetectedComponent.category)})',
-                                    style: const TextStyle(
-                                      color: Color(0xFF94A3B8),
-                                      fontSize: 10.5,
-                                      fontWeight: FontWeight.bold,
-                                      letterSpacing: 0.8,
-                                    ),
-                                  ),
-                                  const Spacer(),
-                                  const Text(
-                                    'Ganti (Ketuk) ❯',
-                                    style: TextStyle(color: Color(0xFF38BDF8), fontSize: 10),
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(height: 2),
-                              Text(
-                                _simulatedDetectedComponent.name,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 13.5,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
+                Text(
+                  _modelStatus,
+                  style: const TextStyle(color: Colors.white),
                 ),
-                const SizedBox(height: 16),
-
-                // Capture / Analyze Action Button
-                SizedBox(
-                  width: double.infinity,
-                  height: 54,
-                  child: ElevatedButton(
-                    onPressed: _isAnalyzing ? null : _analyzeFrame,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF00F2FE),
-                      foregroundColor: const Color(0xFF0B111E),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(16),
+                const SizedBox(height: 12),
+                Wrap(
+                  spacing: 12,
+                  alignment: WrapAlignment.center,
+                  children: [
+                    ElevatedButton.icon(
+                      onPressed: _isModelReady ? _pickAndAnalyze : null,
+                      icon: const Icon(Icons.folder_open),
+                      label: Text(
+                        _isAnalyzing ? 'Menganalisis...' : 'Pilih Foto',
                       ),
-                      elevation: 8,
                     ),
-                    child: _isAnalyzing
-                        ? const Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              SizedBox(
-                                width: 20,
-                                height: 20,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2.5,
-                                  color: Color(0xFF0B111E),
-                                ),
-                              ),
-                              SizedBox(width: 12),
-                              Text(
-                                'Menganalisis Kerusakan...',
-                                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
-                              ),
-                            ],
-                          )
-                        : const Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Icon(Icons.qr_code_scanner_rounded, size: 22),
-                              SizedBox(width: 8),
-                              Text(
-                                'ANALISIS KOMPONEN SEKARANG',
-                                style: TextStyle(
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 14,
-                                  letterSpacing: 0.5,
-                                ),
-                              ),
-                            ],
-                          ),
-                  ),
+                    if (_cameraReady)
+                      ElevatedButton.icon(
+                        onPressed: _isModelReady ? _analyzeFrame : null,
+                        icon: const Icon(Icons.camera_alt),
+                        label: const Text('Scan Kamera'),
+                      ),
+                  ],
                 ),
               ],
             ),

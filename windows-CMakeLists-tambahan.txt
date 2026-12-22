@@ -1,0 +1,17 @@
+Dua edit di file windows/CMakeLists.txt (file ini sudah ada
+karena kamu sudah jalanin: flutter create --platforms=windows .)
+
+EDIT 1 - buat error geolocator_windows / STL1011 di VS 2026.
+Cari baris:
+  add_subdirectory(${FLUTTER_MANAGED_DIR})
+Tepat DI ATAS baris itu, tambahkan:
+  add_compile_definitions(_SILENCE_EXPERIMENTAL_COROUTINE_DEPRECATION_WARNINGS)
+
+EDIT 2 - biar DLL TensorFlow Lite ikut ke bundle aplikasi.
+Tempel di AKHIR file windows/CMakeLists.txt:
+
+# get tf lite binaries
+install(
+  FILES ${PROJECT_BUILD_DIR}/../blobs/libtensorflowlite_c-win.dll
+  DESTINATION ${INSTALL_BUNDLE_DATA_DIR}/../blobs/
+)
