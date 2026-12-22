@@ -1,6 +1,6 @@
 name: ar_maintenance
 description: "Aplikasi pemeriksaan kerusakan komponen PC FAN, GPU, dan RAM dari foto dengan model MobileNetV2 TensorFlow Lite."
-publish_to: 'none'
+publish_to: "none"
 
 version: 1.0.0+1
 
