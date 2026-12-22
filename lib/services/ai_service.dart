@@ -55,6 +55,12 @@ class AiService {
     // FAN_damaged, FAN_normal, GPU_damaged, GPU_normal,
     // RAM_damaged, RAM_normal
 
+    if (_labels.length != 6) {
+      throw StateError(
+        'labels.txt harus berisi 6 label, ditemukan ${_labels.length}.',
+      );
+    }
+
     // 2. Muat model .tflite dari assets
     _interpreter = await Interpreter.fromAsset(
       'assets/models/component_detector.tflite',
@@ -66,9 +72,7 @@ class AiService {
   /// Terima foto (File dari kamera / galeri), kembalikan prediksi.
   Future<DetectionResult> classify(File imageFile) async {
     if (!_isLoaded || _interpreter == null) {
-      throw StateError(
-        'Model belum dimuat. Panggil await loadModel() dulu.',
-      );
+      throw StateError('Model belum dimuat. Panggil await loadModel() dulu.');
     }
 
     final bytes = await imageFile.readAsBytes();
@@ -79,9 +83,7 @@ class AiService {
   /// sudah di-memory, bukan dari File).
   DetectionResult classifyBytes(Uint8List bytes) {
     if (!_isLoaded || _interpreter == null) {
-      throw StateError(
-        'Model belum dimuat. Panggil await loadModel() dulu.',
-      );
+      throw StateError('Model belum dimuat. Panggil await loadModel() dulu.');
     }
 
     // --- LANGKAH A: decode JPG/PNG jadi gambar ---
@@ -90,8 +92,12 @@ class AiService {
       throw ArgumentError('Gambar tidak bisa dibaca (bukan JPG/PNG?).');
     }
 
+    // Foto kamera HP sering menyimpan orientasi di EXIF. Terapkan
+    // orientasinya dulu agar komponen tidak terbalik saat dianalisis.
+    final oriented = img.bakeOrientation(decoded);
+
     // --- LANGKAH B: resize ke 224x224 (ukuran saat training) ---
-    final resized = img.copyResize(decoded, width: 224, height: 224);
+    final resized = img.copyResize(oriented, width: 224, height: 224);
 
     // --- LANGKAH C: susun input [1][224][224][3] ---
     // Urutan loop: y (baris) -> x (kolom) -> channel RGB.
@@ -101,13 +107,14 @@ class AiService {
       1,
       (_) => List.generate(
         224,
-        (y) => List.generate(
-          224,
-          (x) {
-            final pixel = resized.getPixel(x, y);
-            return <double>[pixel.r.toDouble(), pixel.g.toDouble(), pixel.b.toDouble()];
-          },
-        ),
+        (y) => List.generate(224, (x) {
+          final pixel = resized.getPixel(x, y);
+          return <double>[
+            pixel.r.toDouble(),
+            pixel.g.toDouble(),
+            pixel.b.toDouble(),
+          ];
+        }),
       ),
     );
 

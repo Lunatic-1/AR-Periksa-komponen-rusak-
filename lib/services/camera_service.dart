@@ -56,7 +56,9 @@ class CameraService {
     try {
       final status = await Permission.camera.request();
       if (status.isPermanentlyDenied) {
-        return const PhotoResult.failed(PhotoFailure.permissionPermanentlyDenied);
+        return const PhotoResult.failed(
+          PhotoFailure.permissionPermanentlyDenied,
+        );
       }
       if (!status.isGranted) {
         return const PhotoResult.failed(PhotoFailure.permissionDenied);

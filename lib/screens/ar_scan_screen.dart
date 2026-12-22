@@ -1,187 +1,67 @@
 import 'package:flutter/material.dart';
-import 'package:ar_flutter_plugin/ar_flutter_plugin.dart';
-import 'package:ar_flutter_plugin/managers/ar_session_manager.dart';
-import 'package:ar_flutter_plugin/managers/ar_object_manager.dart';
-import 'package:ar_flutter_plugin/managers/ar_anchor_manager.dart';
-import 'package:ar_flutter_plugin/managers/ar_location_manager.dart';
-import 'package:ar_flutter_plugin/datatypes/config_planedetection.dart';
-import 'package:ar_flutter_plugin/models/ar_node.dart';
-import 'package:ar_flutter_plugin/models/ar_hittest_result.dart';
-import 'package:ar_flutter_plugin/datatypes/node_types.dart';
-import 'package:ar_flutter_plugin/datatypes/hittest_result_types.dart';
-import 'package:vector_math/vector_math_64.dart' as vector;
 
-import '../models/component_model.dart';
-import '../services/api_service.dart';
-import 'component_detail_screen.dart';
-
-class ARScanScreen extends StatefulWidget {
+/// Halaman informasi mode AR.
+///
+/// Visualisasi AR belum menjadi bagian dari aplikasi yang dipakai
+/// sekarang: model 3D komponen belum tersedia. Halaman ini sengaja
+/// tidak membuka kamera AR agar aplikasi tidak crash di perangkat
+/// yang tidak mendukung ARCore.
+class ARScanScreen extends StatelessWidget {
   const ARScanScreen({super.key});
-
-  @override
-  State<ARScanScreen> createState() => _ARScanScreenState();
-}
-
-class _ARScanScreenState extends State<ARScanScreen> {
-  ARSessionManager? arSessionManager;
-  ARObjectManager? arObjectManager;
-  ARAnchorManager? arAnchorManager;
-
-  final Map<String, Component> _placedNodes = {};
-  bool _isPlacing = false;
-
-  final ApiService _apiService = ApiService();
-  List<Component> _availableComponents = [];
-
-  @override
-  void initState() {
-    super.initState();
-    _loadComponents();
-  }
-
-  Future<void> _loadComponents() async {
-    try {
-      final components = await _apiService.fetchComponents();
-      setState(() {
-        _availableComponents = components;
-      });
-    } catch (e) {
-      // Handle error gracefully
-      debugPrint('Gagal memuat komponen untuk AR: $e');
-    }
-  }
-
-  @override
-  void dispose() {
-    arSessionManager?.dispose();
-    super.dispose();
-  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: const Color(0xFF0B111E),
       appBar: AppBar(
-        title: const Text('Scan Komponen'),
-      ),
-      body: Stack(
-        children: [
-          ARView(
-            onARViewCreated: _onARViewCreated,
-            planeDetectionConfig: PlaneDetectionConfig.horizontalAndVertical,
+        backgroundColor: const Color(0xFF0F172A),
+        title: const Text(
+          'Mode AR',
+          style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+        ),
+        leading: IconButton(
+          icon: const Icon(
+            Icons.arrow_back_ios_new_rounded,
+            color: Colors.white,
+            size: 20,
           ),
-          Positioned(
-            left: 0,
-            right: 0,
-            bottom: 24,
-            child: Center(
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                decoration: BoxDecoration(
-                  color: Colors.black.withValues(alpha: 0.6),
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: const Text(
-                  'Arahkan kamera ke permukaan komponen,\nlalu ketuk layar untuk menandai lokasi',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(color: Colors.white, fontSize: 13),
+          onPressed: () => Navigator.pop(context),
+        ),
+      ),
+      body: const Center(
+        child: Padding(
+          padding: EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                Icons.view_in_ar_outlined,
+                size: 64,
+                color: Color(0xFF38BDF8),
+              ),
+              SizedBox(height: 16),
+              Text(
+                'Visualisasi AR belum tersedia',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
                 ),
               ),
-            ),
+              SizedBox(height: 10),
+              Text(
+                'Fungsi yang sudah berjalan adalah pemeriksaan '
+                'komponen dari foto dengan model MobileNetV2. '
+                'Visualisasi AR akan ditambahkan setelah model 3D '
+                'komponen siap.',
+                textAlign: TextAlign.center,
+                style: TextStyle(color: Color(0xFFCBD5E1), height: 1.45),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
-    );
-  }
-
-  void _onARViewCreated(
-    ARSessionManager sessionManager,
-    ARObjectManager objectManager,
-    ARAnchorManager anchorManager,
-    ARLocationManager locationManager,
-  ) {
-    arSessionManager = sessionManager;
-    arObjectManager = objectManager;
-    arAnchorManager = anchorManager;
-
-    arSessionManager!.onInitialize(
-      showFeaturePoints: false,
-      showPlanes: true,
-      showWorldOrigin: false,
-      handleTaps: true,
-    );
-    arObjectManager!.onInitialize();
-
-    arSessionManager!.onPlaneOrPointTap = _onPlaneTapped;
-    arObjectManager!.onNodeTap = _onNodeTapped;
-  }
-
-  Future<void> _onPlaneTapped(List<ARHitTestResult> hitTestResults) async {
-    if (_isPlacing) return; 
-    
-    // ignore: unused_local_variable
-    final hit = hitTestResults.firstWhere(
-      (result) => result.type == ARHitTestResultType.plane,
-      orElse: () => hitTestResults.first,
-    );
-
-    final component = await _pickComponentToPlace();
-    if (component == null) return;
-
-    setState(() => _isPlacing = true);
-
-    final newNode = ARNode(
-      type: NodeType.localGLTF2,
-      uri: component.modelAssetPath,
-      scale: vector.Vector3(0.2, 0.2, 0.2),
-      position: vector.Vector3(0.0, 0.0, 0.0),
-    );
-
-    final didAdd = await arObjectManager!.addNode(
-      newNode,
-      planeAnchor: null,
-    );
-
-    if (didAdd == true) {
-      _placedNodes[newNode.name] = component;
-    }
-
-    setState(() => _isPlacing = false);
-  }
-
-  void _onNodeTapped(List<String> nodeNames) {
-    if (nodeNames.isEmpty) return;
-    final component = _placedNodes[nodeNames.first];
-    if (component == null) return;
-
-    Navigator.push(
-      context,
-      MaterialPageRoute(builder: (_) => ComponentDetailScreen(component: component)),
-    );
-  }
-
-  Future<Component?> _pickComponentToPlace() {
-    if (_availableComponents.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Data komponen belum dimuat')),
-      );
-      return Future.value(null);
-    }
-    
-    return showModalBottomSheet<Component>(
-      context: context,
-      builder: (BuildContext sheetContext) {
-        return SafeArea(
-          child: ListView(
-            shrinkWrap: true,
-            children: _availableComponents.map((component) {
-              return ListTile(
-                title: Text(component.name),
-                onTap: () => Navigator.pop(sheetContext, component),
-              );
-            }).toList(),
-          ),
-        );
-      },
     );
   }
 }

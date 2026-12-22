@@ -9,20 +9,16 @@ class Component {
   final ComponentHealth healthStatus;
   final String issueDescription;
   final List<String> maintenanceSteps;
-  final double temperature; // °C
-  final int usageHours;
 
   Component({
     required this.id,
     required this.name,
     this.category = 'Hardware',
-    required this.modelAssetPath,
+    this.modelAssetPath = '',
     this.description = '',
     this.healthStatus = ComponentHealth.good,
     this.issueDescription = 'Kondisi komponen normal dan siap beroperasi.',
     this.maintenanceSteps = const [],
-    this.temperature = 42.0,
-    this.usageHours = 120,
   });
 
   String get healthStatusText {

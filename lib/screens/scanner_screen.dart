@@ -11,7 +11,6 @@ import 'dart:io';
 import 'package:ar_maintenance/screens/result_screen.dart';
 import 'package:ar_maintenance/services/ai_service.dart';
 import 'package:ar_maintenance/services/camera_service.dart';
-import 'package:ar_maintenance/data/sample_components.dart';
 import 'package:ar_maintenance/models/component_model.dart';
 import 'package:ar_maintenance/widgets/scan_overlay.dart';
 import 'package:camera/camera.dart';
@@ -32,6 +31,7 @@ class _ScannerScreenState extends State<ScannerScreen> {
   bool _cameraReady = false;
   String? _cameraError;
   bool _isModelReady = false;
+  bool _modelFailed = false;
   String _modelStatus = 'Memuat model...';
 
   final AiService _aiService = AiService();
@@ -45,6 +45,10 @@ class _ScannerScreenState extends State<ScannerScreen> {
   }
 
   Future<void> _loadModel() async {
+    setState(() {
+      _modelFailed = false;
+      _modelStatus = 'Memuat model...';
+    });
     try {
       await _aiService.loadModel();
       if (!mounted) return;
@@ -54,8 +58,50 @@ class _ScannerScreenState extends State<ScannerScreen> {
       });
     } catch (e) {
       if (!mounted) return;
-      setState(() => _modelStatus = 'Model gagal dimuat: $e');
+      setState(() {
+        _isModelReady = false;
+        _modelFailed = true;
+        _modelStatus = 'Model gagal dimuat: $e';
+      });
     }
+  }
+
+  // Hasil dengan keyakinan rendah tidak ditampilkan sebagai vonis.
+  // Pengguna diminta foto ulang agar aplikasi tidak asal menebak.
+  static const double _minConfidence = 0.60;
+
+  Future<void> _showResult(DetectionResult result) async {
+    if (!mounted) return;
+    if (result.confidence < _minConfidence) {
+      await showDialog<void>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: const Text('Hasil belum cukup yakin'),
+          content: Text(
+            'Prediksi terkuat ${result.label} hanya '
+            '${(result.confidence * 100).toStringAsFixed(1)}%. '
+            'Foto ulang komponen dari dekat, pastikan cahaya cukup '
+            'dan komponen mengisi sebagian besar foto.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: const Text('Foto Ulang'),
+            ),
+          ],
+        ),
+      );
+      return;
+    }
+    await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => ResultScreen(
+          component: _componentForResult(result),
+          confidence: result.confidence,
+        ),
+      ),
+    );
   }
 
   Future<void> _initializeCamera() async {
@@ -76,7 +122,7 @@ class _ScannerScreenState extends State<ScannerScreen> {
         enableAudio: false,
       );
       _initializeControllerFuture = _cameraController!.initialize();
-      await _initializeControllerFuture;
+      await _initializeControllerFuture!.timeout(const Duration(seconds: 8));
       if (mounted) setState(() => _cameraReady = true);
     } catch (e) {
       if (mounted) {
@@ -93,29 +139,20 @@ class _ScannerScreenState extends State<ScannerScreen> {
       label: 'Foto komponen',
       extensions: <String>['jpg', 'jpeg', 'png', 'bmp', 'webp'],
     );
-    final fs.XFile? picked =
-        await fs.openFile(acceptedTypeGroups: <fs.XTypeGroup>[typeGroup]);
+    final fs.XFile? picked = await fs.openFile(
+      acceptedTypeGroups: <fs.XTypeGroup>[typeGroup],
+    );
     if (picked == null) return; // user batal memilih
 
     setState(() => _isAnalyzing = true);
     try {
       final bytes = await picked.readAsBytes();
       final result = _aiService.classifyBytes(bytes);
-      if (!mounted) return;
-      await Navigator.push(
-        context,
-        MaterialPageRoute(
-          builder: (context) => ResultScreen(
-            component: _componentForResult(result),
-            confidence: result.confidence,
-          ),
-        ),
-      );
+      await _showResult(result);
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Analisis foto gagal: $e')),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('Analisis foto gagal: $e')));
     } finally {
       if (mounted) setState(() => _isAnalyzing = false);
     }
@@ -145,10 +182,8 @@ class _ScannerScreenState extends State<ScannerScreen> {
       final message = switch (photo.failure!) {
         PhotoFailure.permissionDenied =>
           'Izin kamera ditolak. Izinkan kamera, atau pakai tombol Pilih Foto.',
-        PhotoFailure.permissionPermanentlyDenied =>
-          'Izin kamera ditolak permanen. Buka Pengaturan aplikasi, atau pakai tombol Pilih Foto.',
-        PhotoFailure.error =>
-          'Kamera/galeri tidak bisa dipakai di perangkat ini. Pakai tombol Pilih Foto.',
+        PhotoFailure.permissionPermanentlyDenied => 'Izin kamera ditolak permanen. Buka Pengaturan aplikasi, atau pakai tombol Pilih Foto.',
+        PhotoFailure.error => 'Kamera/galeri tidak bisa dipakai di perangkat ini. Pakai tombol Pilih Foto.',
       };
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text(message)));
@@ -157,21 +192,11 @@ class _ScannerScreenState extends State<ScannerScreen> {
     setState(() => _isAnalyzing = true);
     try {
       final result = await _aiService.classify(photo.file!);
-      if (!mounted) return;
-      await Navigator.push(
-        context,
-        MaterialPageRoute(
-          builder: (context) => ResultScreen(
-            component: _componentForResult(result),
-            confidence: result.confidence,
-          ),
-        ),
-      );
+      await _showResult(result);
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Analisis foto gagal: $e')),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('Analisis foto gagal: $e')));
     } finally {
       if (mounted) setState(() => _isAnalyzing = false);
     }
@@ -184,39 +209,73 @@ class _ScannerScreenState extends State<ScannerScreen> {
     super.dispose();
   }
 
-  // Label model (FAN/GPU/RAM) -> data komponen contoh di
-  // lib/data/sample_components.dart, supaya ResultScreen yang sudah
-  // ada bisa dipakai tanpa diubah.
+  // Hasil klasifikasi diubah menjadi data hasil yang sebenarnya:
+  // nama komponen generik sesuai label, tanpa nama produk contoh,
+  // suhu, atau jam pemakaian karangan.
   Component _componentForResult(DetectionResult result) {
-    final Component base;
-    switch (result.component) {
-      case 'GPU':
-        base = sampleComponents[1]; // GPU RTX 3060
-        break;
-      case 'RAM':
-        base = sampleComponents[0]; // RAM DDR4
-        break;
-      case 'FAN':
-      default:
-        base = sampleComponents[3]; // Fan 120mm
-    }
-    // Status HARUS mengikuti prediksi model, bukan status contoh bawaan.
-    // Tanpa ini GPU_normal tampil "rusak" dan FAN_damaged tampil "sehat".
+    final (name, category, steps) = switch (result.component) {
+      'GPU' => (
+        'GPU / Kartu Grafis',
+        'Grafis (GPU)',
+        result.isDamaged
+            ? const [
+                'Hentikan pemakaian bila ada tanda gosong atau bau terbakar.',
+                'Periksa kipas GPU dan bersihkan debu pada heatsink.',
+                'Pastikan GPU terpasang rapat di slot PCIe dan kabel dayanya terkunci.',
+                'Bawa ke teknisi bila kipas mati atau ada komponen papan yang rusak.',
+              ]
+            : const [
+                'Bersihkan debu pada kipas dan heatsink secara berkala.',
+                'Pastikan aliran udara casing tidak terhalang kabel.',
+                'Pantau suhu GPU saat beban berat melalui perangkat lunak pemantau.',
+              ],
+      ),
+      'RAM' => (
+        'RAM / Modul Memori',
+        'Memori (RAM)',
+        result.isDamaged
+            ? const [
+                'Matikan PC dan cabut kabel daya sebelum melepas RAM.',
+                'Bersihkan pin konektor perlahan dengan penghapus karet bersih.',
+                'Pasang kembali sampai kedua pengait berbunyi klik.',
+                'Uji dengan slot atau modul lain untuk memastikan sumber masalah.',
+              ]
+            : const [
+                'Pastikan pengait slot RAM terkunci di kedua ujung.',
+                'Bersihkan debu di sekitar slot secara berkala.',
+                'Hindari menyentuh pin konektor dengan tangan langsung.',
+              ],
+      ),
+      _ => (
+        'Fan / Kipas Pendingin',
+        'Pendingin (FAN)',
+        result.isDamaged
+            ? const [
+                'Matikan PC dan cabut kabel daya sebelum memeriksa kipas.',
+                'Periksa kabel atau kotoran yang menghalangi bilah kipas.',
+                'Putar bilah perlahan; putaran harus halus tanpa bunyi kasar.',
+                'Ganti unit kipas bila bilah patah atau motor macet.',
+              ]
+            : const [
+                'Bersihkan debu pada bilah kipas secara berkala.',
+                'Pastikan kabel tidak menyentuh bilah kipas.',
+                'Periksa bunyi dan putaran kipas saat PC menyala.',
+              ],
+      ),
+    };
     return Component(
-      id: base.id,
-      name: base.name,
-      category: base.category,
-      modelAssetPath: base.modelAssetPath,
+      id: 'hasil_${result.label}',
+      name: name,
+      category: category,
       description: 'Hasil klasifikasi model: ${result.label}',
-      healthStatus:
-          result.isDamaged ? ComponentHealth.damaged : ComponentHealth.good,
+      healthStatus: result.isDamaged
+          ? ComponentHealth.damaged
+          : ComponentHealth.good,
       issueDescription: result.isDamaged
           ? 'Model mendeteksi indikasi kerusakan pada komponen ini. '
-              'Periksa secara visual sebelum menyimpulkan kerusakan asli.'
+                'Periksa secara visual sebelum menyimpulkan kerusakan asli.'
           : 'Model tidak mendeteksi indikasi kerusakan pada foto ini.',
-      maintenanceSteps: base.maintenanceSteps,
-      temperature: base.temperature,
-      usageHours: base.usageHours,
+      maintenanceSteps: steps,
     );
   }
 
@@ -236,23 +295,12 @@ class _ScannerScreenState extends State<ScannerScreen> {
       // 2. Kirim foto ke model TFLite.
       final result = await _aiService.classify(File(photo.path));
 
-      if (!mounted) return;
-
       // 3. Tampilkan hasil ASLI: label + confidence dari model.
-      await Navigator.push(
-        context,
-        MaterialPageRoute(
-          builder: (context) => ResultScreen(
-            component: _componentForResult(result),
-            confidence: result.confidence,
-          ),
-        ),
-      );
+      await _showResult(result);
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Scan gagal: $e')),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('Scan gagal: $e')));
     } finally {
       if (mounted) setState(() => _isAnalyzing = false);
     }
@@ -280,8 +328,11 @@ class _ScannerScreenState extends State<ScannerScreen> {
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Icon(Icons.photo_library_outlined,
-                            size: 64, color: Colors.white54),
+                        const Icon(
+                          Icons.photo_library_outlined,
+                          size: 64,
+                          color: Colors.white54,
+                        ),
                         const SizedBox(height: 16),
                         Text(
                           _cameraError ??
@@ -305,8 +356,17 @@ class _ScannerScreenState extends State<ScannerScreen> {
               children: [
                 Text(
                   _modelStatus,
+                  textAlign: TextAlign.center,
                   style: const TextStyle(color: Colors.white),
                 ),
+                if (_modelFailed) ...[
+                  const SizedBox(height: 8),
+                  ElevatedButton.icon(
+                    onPressed: _loadModel,
+                    icon: const Icon(Icons.refresh),
+                    label: const Text('Coba Muat Model Lagi'),
+                  ),
+                ],
                 const SizedBox(height: 12),
                 Wrap(
                   spacing: 12,
@@ -325,8 +385,7 @@ class _ScannerScreenState extends State<ScannerScreen> {
                       label: const Text('Ambil Foto'),
                     ),
                     ElevatedButton.icon(
-                      onPressed:
-                          _isModelReady ? _pickGalleryAndAnalyze : null,
+                      onPressed: _isModelReady ? _pickGalleryAndAnalyze : null,
                       icon: const Icon(Icons.photo_library),
                       label: const Text('Galeri'),
                     ),

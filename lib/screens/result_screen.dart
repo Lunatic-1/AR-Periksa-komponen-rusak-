@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
+
 import '../models/component_model.dart';
-import 'ar_scan_screen.dart';
 import 'component_detail_screen.dart';
 
 class ResultScreen extends StatelessWidget {
@@ -19,8 +19,8 @@ class ResultScreen extends StatelessWidget {
     final statusColor = isDamaged
         ? const Color(0xFFEF4444)
         : (component.healthStatus == ComponentHealth.warning
-            ? const Color(0xFFF59E0B)
-            : const Color(0xFF10B981));
+              ? const Color(0xFFF59E0B)
+              : const Color(0xFF10B981));
 
     return Scaffold(
       backgroundColor: const Color(0xFF0B111E),
@@ -29,10 +29,18 @@ class ResultScreen extends StatelessWidget {
         elevation: 0,
         title: const Text(
           'Hasil Diagnosa AI (MobileNetV2)',
-          style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.white),
+          style: TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.bold,
+            color: Colors.white,
+          ),
         ),
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white, size: 20),
+          icon: const Icon(
+            Icons.arrow_back_ios_new_rounded,
+            color: Colors.white,
+            size: 20,
+          ),
           onPressed: () => Navigator.pop(context),
         ),
       ),
@@ -51,11 +59,16 @@ class ResultScreen extends StatelessWidget {
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       color: statusColor.withValues(alpha: 0.15),
-                      border: Border.all(color: statusColor.withValues(alpha: 0.5), width: 2),
+                      border: Border.all(
+                        color: statusColor.withValues(alpha: 0.5),
+                        width: 2,
+                      ),
                     ),
                   ),
                   Icon(
-                    isDamaged ? Icons.warning_rounded : Icons.check_circle_rounded,
+                    isDamaged
+                        ? Icons.warning_rounded
+                        : Icons.check_circle_rounded,
                     size: 50,
                     color: statusColor,
                   ),
@@ -77,10 +90,7 @@ class ResultScreen extends StatelessWidget {
             const SizedBox(height: 6),
             Text(
               'Tingkat Keyakinan AI: ${(confidence * 100).toStringAsFixed(1)}%',
-              style: const TextStyle(
-                color: Color(0xFF94A3B8),
-                fontSize: 13,
-              ),
+              style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 13),
             ),
             const SizedBox(height: 24),
 
@@ -107,14 +117,20 @@ class ResultScreen extends StatelessWidget {
                         ),
                       ),
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 3,
+                        ),
                         decoration: BoxDecoration(
                           color: const Color(0xFF0F172A),
                           borderRadius: BorderRadius.circular(6),
                         ),
                         child: Text(
                           'ID: ${component.id}',
-                          style: const TextStyle(color: Colors.white54, fontSize: 11),
+                          style: const TextStyle(
+                            color: Colors.white54,
+                            fontSize: 11,
+                          ),
                         ),
                       ),
                     ],
@@ -166,14 +182,17 @@ class ResultScreen extends StatelessWidget {
                   Navigator.push(
                     context,
                     MaterialPageRoute(
-                      builder: (_) => ComponentDetailScreen(component: component),
+                      builder: (_) =>
+                          ComponentDetailScreen(component: component),
                     ),
                   );
                 },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: const Color(0xFF0284C7),
                   foregroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
                 ),
                 icon: const Icon(Icons.build_rounded, size: 20),
                 label: const Text(
@@ -183,25 +202,21 @@ class ResultScreen extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 12),
-
             SizedBox(
               width: double.infinity,
               height: 50,
               child: OutlinedButton.icon(
-                onPressed: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (_) => const ARScanScreen()),
-                  );
-                },
+                onPressed: () => Navigator.pop(context),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: const Color(0xFF38BDF8),
                   side: const BorderSide(color: Color(0xFF0284C7)),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
                 ),
-                icon: const Icon(Icons.view_in_ar_rounded, size: 20),
+                icon: const Icon(Icons.qr_code_scanner_rounded, size: 20),
                 label: const Text(
-                  'Visualisasikan AR Komponen',
+                  'Periksa Komponen Lain',
                   style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
                 ),
               ),

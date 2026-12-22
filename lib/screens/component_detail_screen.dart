@@ -1,14 +1,11 @@
 import 'package:flutter/material.dart';
+
 import '../models/component_model.dart';
-import 'ar_scan_screen.dart';
 
 class ComponentDetailScreen extends StatelessWidget {
   final Component component;
 
-  const ComponentDetailScreen({
-    super.key,
-    required this.component,
-  });
+  const ComponentDetailScreen({super.key, required this.component});
 
   Color _getStatusColor() {
     switch (component.healthStatus) {
@@ -32,10 +29,18 @@ class ComponentDetailScreen extends StatelessWidget {
         elevation: 0,
         title: Text(
           component.name,
-          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.white),
+          style: const TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.bold,
+            color: Colors.white,
+          ),
         ),
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white, size: 20),
+          icon: const Icon(
+            Icons.arrow_back_ios_new_rounded,
+            color: Colors.white,
+            size: 20,
+          ),
           onPressed: () => Navigator.pop(context),
         ),
       ),
@@ -57,7 +62,10 @@ class ComponentDetailScreen extends StatelessWidget {
                   end: Alignment.bottomRight,
                 ),
                 borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: statusColor.withValues(alpha: 0.4), width: 1.5),
+                border: Border.all(
+                  color: statusColor.withValues(alpha: 0.4),
+                  width: 1.5,
+                ),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -66,7 +74,10 @@ class ComponentDetailScreen extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 6,
+                        ),
                         decoration: BoxDecoration(
                           color: Colors.black.withValues(alpha: 0.4),
                           borderRadius: BorderRadius.circular(10),
@@ -81,7 +92,10 @@ class ComponentDetailScreen extends StatelessWidget {
                         ),
                       ),
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 6,
+                        ),
                         decoration: BoxDecoration(
                           color: statusColor.withValues(alpha: 0.2),
                           borderRadius: BorderRadius.circular(20),
@@ -115,26 +129,6 @@ class ComponentDetailScreen extends StatelessWidget {
                       fontSize: 13.5,
                       height: 1.4,
                     ),
-                  ),
-                  const SizedBox(height: 20),
-
-                  // Telemetry metrics
-                  Row(
-                    children: [
-                      _buildMetricTile(
-                        icon: Icons.thermostat_rounded,
-                        color: const Color(0xFF38BDF8),
-                        title: 'Suhu Kerja',
-                        value: '${component.temperature}°C',
-                      ),
-                      const SizedBox(width: 14),
-                      _buildMetricTile(
-                        icon: Icons.access_time_rounded,
-                        color: const Color(0xFFA78BFA),
-                        title: 'Jam Pemakaian',
-                        value: '${component.usageHours} Jam',
-                      ),
-                    ],
                   ),
                 ],
               ),
@@ -236,75 +230,6 @@ class ComponentDetailScreen extends StatelessWidget {
                 );
               }),
             ],
-            const SizedBox(height: 30),
-
-            // Action Button: View in AR
-            SizedBox(
-              width: double.infinity,
-              height: 52,
-              child: ElevatedButton.icon(
-                onPressed: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (_) => const ARScanScreen()),
-                  );
-                },
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF0284C7),
-                  foregroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                  elevation: 6,
-                ),
-                icon: const Icon(Icons.view_in_ar_rounded, size: 22),
-                label: const Text(
-                  'Buka Posisi AR di Dunia Nyata',
-                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildMetricTile({
-    required IconData icon,
-    required Color color,
-    required String title,
-    required String value,
-  }) {
-    return Expanded(
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-        decoration: BoxDecoration(
-          color: const Color(0xFF0F172A),
-          borderRadius: BorderRadius.circular(12),
-        ),
-        child: Row(
-          children: [
-            Icon(icon, color: color, size: 20),
-            const SizedBox(width: 10),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 11),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  value,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 13.5,
-                  ),
-                ),
-              ],
-            ),
           ],
         ),
       ),

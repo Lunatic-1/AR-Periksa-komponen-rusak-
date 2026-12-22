@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+
 import 'screens/home_screen.dart';
 
 void main() {
@@ -36,7 +37,7 @@ class ARMaintenanceApp extends StatelessWidget {
         ),
         appBarTheme: const AppBarTheme(
           backgroundColor: Color(0xFF0F172A),
-          elevation: 0, 
+          elevation: 0,
           centerTitle: false,
         ),
       ),

@@ -1,19 +1,17 @@
 import '../data/sample_components.dart';
 import '../models/component_model.dart';
 
+/// Akses data panduan komponen yang tersimpan di aplikasi.
+/// Tidak ada server dan tidak ada data monitoring jarak jauh.
 class ApiService {
   Future<List<Component>> fetchComponents() async {
-    // Simulasi delay fetch data
-    await Future.delayed(const Duration(milliseconds: 300));
-    return sampleComponents;
+    return componentGuides;
   }
 
   Future<Component?> getComponentById(String id) async {
-    await Future.delayed(const Duration(milliseconds: 200));
-    try {
-      return sampleComponents.firstWhere((element) => element.id == id);
-    } catch (_) {
-      return null;
+    for (final component in componentGuides) {
+      if (component.id == id) return component;
     }
+    return null;
   }
 }

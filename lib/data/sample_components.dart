@@ -1,86 +1,61 @@
 import '../models/component_model.dart';
 
-final List<Component> sampleComponents = [
+/// Panduan SOP untuk tiga komponen yang didukung aplikasi.
+/// Ini panduan umum, bukan data monitoring dan bukan status
+/// komponen milik pengguna.
+final List<Component> componentGuides = [
   Component(
-    id: 'comp_01',
-    name: 'RAM DDR4 Corsair Vengeance 16GB',
-    category: 'Memory (RAM)',
-    modelAssetPath: 'assets/models/ram.gltf',
-    description: 'Modul memori RAM berkecepatan tinggi 3200MHz dengan heatsink aluminium.',
-    healthStatus: ComponentHealth.warning,
-    issueDescription: 'Pin konektor tembaga terlihat teroksidasi dan kotor akibat debu lembap.',
-    temperature: 46.5,
-    usageHours: 2450,
+    id: 'guide_fan',
+    name: 'Fan / Kipas Pendingin',
+    category: 'Pendingin (FAN)',
+    description:
+        'Kipas casing dan kipas CPU. Periksa bilah, debu, kabel yang '
+        'menghalangi, dan putaran bearing.',
+    issueDescription:
+        'Tanda kerusakan yang umum: bilah patah, kipas macet, bunyi '
+        'kasar, atau debu tebal yang menghambat aliran udara.',
     maintenanceSteps: [
-      'Matikan daya PC dan cabut kabel power supply.',
-      'Lepaskan modul RAM dengan menekan pengait di kedua ujung slot.',
-      'Gunakan penghapus karet bersih untuk menggosok pin konektor kuningan secara lembut.',
-      'Bersihkan sisa remahan dengan kuas antistatis / isopropyl alcohol 99%.',
-      'Pasang kembali sampai berbunyi klik.',
-    ],
-  ),
-  Component(
-    id: 'comp_02',
-    name: 'GPU NVIDIA RTX 3060 12GB',
-    category: 'Grafis (GPU)',
-    modelAssetPath: 'assets/models/gpu.gltf',
-    description: 'Kartu grafis gaming dan rendering dengan sistem pendingin dual fan.',
-    healthStatus: ComponentHealth.damaged,
-    issueDescription: 'Kipas pendingin kedua macet (RPM 0) dan suhu overheating melebihi batas wajar.',
-    temperature: 88.0,
-    usageHours: 4120,
-    maintenanceSteps: [
+      'Matikan PC dan cabut kabel daya sebelum membuka casing.',
       'Periksa apakah ada kabel atau kotoran yang menghalangi bilah kipas.',
-      'Lepaskan heatsink dan bersihkan debu tebal pada sirip pendingin.',
-      'Ganti thermal paste lama dengan yang baru (thermal conductivity tinggi).',
-      'Uji bearing kipas; jika motor kipas rusak permanen, lakukan penggantian unit kipas GPU.',
+      'Bersihkan debu dengan kuas lembut atau blower, tahan bilah agar tidak berputar bebas.',
+      'Putar bilah perlahan dengan tangan; putaran harus halus tanpa bunyi kasar.',
+      'Jika bilah patah atau motor macet, ganti unit kipas dengan ukuran dan konektor yang sama.',
     ],
   ),
   Component(
-    id: 'comp_03',
-    name: 'Motherboard B550M Pro',
-    category: 'Mainboard',
-    modelAssetPath: 'assets/models/motherboard.gltf',
-    description: 'Papan sirkuit utama dengan socket AM4, slot PCIe 4.0 dan power delivery VRM.',
-    healthStatus: ComponentHealth.damaged,
-    issueDescription: 'Ditemukan kapasitor elektrolit di dekat jalur VRM dalam kondisi kembung / bocor.',
-    temperature: 52.3,
-    usageHours: 5200,
+    id: 'guide_gpu',
+    name: 'GPU / Kartu Grafis',
+    category: 'Grafis (GPU)',
+    description:
+        'Kartu grafis diskret. Periksa kipas, heatsink, debu, dan '
+        'kondisi fisik papan serta konektor daya.',
+    issueDescription:
+        'Tanda kerusakan yang umum: kipas GPU macet, heatsink penuh '
+        'debu, komponen terbakar, atau konektor longgar.',
     maintenanceSteps: [
-      'Segera hentikan pengoperasian komputer untuk mencegah korsleting sirkuit.',
-      'Gunakan multimeter untuk mengukur nilai kapasitansi dan resistansi ESR.',
-      'Lakukan desoldering untuk melepas kapasitor yang rusak.',
-      'Solder kapasitor pengganti dengan spesifikasi voltase dan microfarad yang setara.',
+      'Matikan PC, cabut kabel daya, lalu lepaskan kabel daya tambahan GPU bila ada.',
+      'Periksa kipas GPU dan bersihkan debu pada sirip heatsink.',
+      'Pastikan GPU terpasang rapat di slot PCIe dan pengaitnya terkunci.',
+      'Periksa tanda gosong, kapasitor kembung, atau jalur papan yang rusak.',
+      'Jika ada tanda terbakar atau kipas mati, hentikan pemakaian dan bawa ke teknisi.',
     ],
   ),
   Component(
-    id: 'comp_04',
-    name: 'Chassis Cooling Fan 120mm',
-    category: 'Pendingin (Fan)',
-    modelAssetPath: 'assets/models/fan.gltf',
-    description: 'Kipas sirkulasi udara casing berkecepatan 1500 RPM dengan bearing hidrolik.',
-    healthStatus: ComponentHealth.good,
-    issueDescription: 'Aliran sirkulasi normal, getaran minim dan bearing berfungsi prima.',
-    temperature: 32.0,
-    usageHours: 890,
+    id: 'guide_ram',
+    name: 'RAM / Modul Memori',
+    category: 'Memori (RAM)',
+    description:
+        'Modul memori DDR. Periksa pin konektor, pengait slot, dan '
+        'kondisi fisik chip serta papan modul.',
+    issueDescription:
+        'Tanda kerusakan yang umum: pin konektor kotor atau teroksidasi, '
+        'chip retak, atau modul tidak terpasang sampai terkunci.',
     maintenanceSteps: [
-      'Bersihkan debu rutin pada bilah kipas menggunakan blower setiap 3 bulan.',
-      'Periksa kekencangan baut pengikat pada sasis casing.',
-    ],
-  ),
-  Component(
-    id: 'comp_05',
-    name: 'Power Supply 650W Bronze 80+',
-    category: 'Catu Daya (PSU)',
-    modelAssetPath: 'assets/models/psu.gltf',
-    description: 'Unit penyalur daya dengan proteksi OVP, UVP, SCP, dan efisiensi 85%.',
-    healthStatus: ComponentHealth.good,
-    issueDescription: 'Voltase 12V, 5V, dan 3.3V stabil pada batas toleransi aman.',
-    temperature: 39.8,
-    usageHours: 1950,
-    maintenanceSteps: [
-      'Semprotkan kompresor udara kering ke lubang ventilasi intake PSU.',
-      'Jangan pernah membuka casing dalam PSU jika tidak memiliki keahlian kelistrikan tingkat lanjut.',
+      'Matikan PC dan cabut kabel daya sebelum melepas RAM.',
+      'Tekan pengait di kedua ujung slot, lalu angkat modul lurus ke atas.',
+      'Bersihkan pin konektor perlahan dengan penghapus karet bersih.',
+      'Bersihkan sisa kotoran dengan kuas antistatis.',
+      'Pasang kembali sampai kedua pengait berbunyi klik, lalu uji nyala PC.',
     ],
   ),
 ];

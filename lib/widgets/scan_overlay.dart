@@ -14,7 +14,8 @@ class ScanOverlay extends StatefulWidget {
   State<ScanOverlay> createState() => _ScanOverlayState();
 }
 
-class _ScanOverlayState extends State<ScanOverlay> with SingleTickerProviderStateMixin {
+class _ScanOverlayState extends State<ScanOverlay>
+    with SingleTickerProviderStateMixin {
   late AnimationController _animController;
   late Animation<double> _scanLineAnimation;
 
@@ -107,7 +108,8 @@ class _ScanOverlayState extends State<ScanOverlay> with SingleTickerProviderStat
                               ),
                               boxShadow: [
                                 BoxShadow(
-                                  color: const Color(0xFF00F2FE).withValues(alpha: 0.8),
+                                  color: const Color(0xFF00F2FE)
+                                      .withValues(alpha: 0.8),
                                   blurRadius: 10,
                                   spreadRadius: 2,
                                 ),
@@ -129,11 +131,16 @@ class _ScanOverlayState extends State<ScanOverlay> with SingleTickerProviderStat
               right: 0,
               child: Center(
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 6,
+                  ),
                   decoration: BoxDecoration(
                     color: Colors.black.withValues(alpha: 0.7),
                     borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: const Color(0xFF00F2FE).withValues(alpha: 0.4)),
+                    border: Border.all(
+                      color: const Color(0xFF00F2FE).withValues(alpha: 0.4),
+                    ),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
@@ -174,9 +181,7 @@ class _ScanOverlayState extends State<ScanOverlay> with SingleTickerProviderStat
                   style: const TextStyle(
                     color: Colors.white70,
                     fontSize: 13,
-                    shadows: [
-                      Shadow(blurRadius: 4, color: Colors.black),
-                    ],
+                    shadows: [Shadow(blurRadius: 4, color: Colors.black)],
                   ),
                 ),
               ),
@@ -228,7 +233,10 @@ class _ReticlePainter extends CustomPainter {
     final pathBR = Path()
       ..moveTo(size.width - cornerLength, size.height)
       ..lineTo(size.width - r, size.height)
-      ..arcToPoint(Offset(size.width, size.height - r), radius: const Radius.circular(r))
+      ..arcToPoint(
+        Offset(size.width, size.height - r),
+        radius: const Radius.circular(r),
+      )
       ..lineTo(size.width, size.height - cornerLength);
     canvas.drawPath(pathBR, paint);
   }

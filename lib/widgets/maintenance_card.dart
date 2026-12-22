@@ -1,15 +1,12 @@
 import 'package:flutter/material.dart';
+
 import '../models/component_model.dart';
 
 class MaintenanceCard extends StatelessWidget {
   final Component component;
   final VoidCallback? onSolveStep;
 
-  const MaintenanceCard({
-    super.key,
-    required this.component,
-    this.onSolveStep,
-  });
+  const MaintenanceCard({super.key, required this.component, this.onSolveStep});
 
   @override
   Widget build(BuildContext context) {
@@ -41,8 +38,12 @@ class MaintenanceCard extends StatelessWidget {
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Icon(
-                  isDamaged ? Icons.build_circle_outlined : Icons.verified_user_outlined,
-                  color: isDamaged ? const Color(0xFFF87171) : const Color(0xFF38BDF8),
+                  isDamaged
+                      ? Icons.build_circle_outlined
+                      : Icons.verified_user_outlined,
+                  color: isDamaged
+                      ? const Color(0xFFF87171)
+                      : const Color(0xFF38BDF8),
                   size: 24,
                 ),
               ),
@@ -62,10 +63,7 @@ class MaintenanceCard extends StatelessWidget {
                     const SizedBox(height: 2),
                     Text(
                       'SOP Pemeliharaan & Perbaikan',
-                      style: TextStyle(
-                        color: Colors.grey[400],
-                        fontSize: 12,
-                      ),
+                      style: TextStyle(color: Colors.grey[400], fontSize: 12),
                     ),
                   ],
                 ),
@@ -84,7 +82,11 @@ class MaintenanceCard extends StatelessWidget {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Icon(Icons.info_outline, size: 16, color: Color(0xFFFBBF24)),
+                const Icon(
+                  Icons.info_outline,
+                  size: 16,
+                  color: Color(0xFFFBBF24),
+                ),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
