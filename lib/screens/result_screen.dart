@@ -28,7 +28,7 @@ class ResultScreen extends StatelessWidget {
         backgroundColor: const Color(0xFF0F172A),
         elevation: 0,
         title: const Text(
-          'Hasil Diagnosa AI (YOLOv8)',
+          'Hasil Diagnosa AI (MobileNetV2)',
           style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.white),
         ),
         leading: IconButton(

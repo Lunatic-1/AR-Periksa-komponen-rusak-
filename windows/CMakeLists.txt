@@ -107,3 +107,11 @@ install(DIRECTORY "${PROJECT_BUILD_DIR}/${FLUTTER_ASSET_DIR_NAME}"
 install(FILES "${AOT_LIBRARY}" DESTINATION "${INSTALL_BUNDLE_DATA_DIR}"
   CONFIGURATIONS Profile;Release
   COMPONENT Runtime)
+
+# TensorFlow Lite native library: copy blobs/libtensorflowlite_c-win.dll
+# next to the executable (in a blobs/ folder) so tflite_flutter can load
+# it at runtime. Without this the model fails with error code 126.
+install(
+  FILES ${PROJECT_BUILD_DIR}/../blobs/libtensorflowlite_c-win.dll
+  DESTINATION ${INSTALL_BUNDLE_DATA_DIR}/../blobs/
+)
