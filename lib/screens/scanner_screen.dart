@@ -10,6 +10,7 @@ import 'dart:io';
 
 import 'package:ar_maintenance/screens/result_screen.dart';
 import 'package:ar_maintenance/services/ai_service.dart';
+import 'package:ar_maintenance/services/camera_service.dart';
 import 'package:ar_maintenance/data/sample_components.dart';
 import 'package:ar_maintenance/models/component_model.dart';
 import 'package:ar_maintenance/widgets/scan_overlay.dart';
@@ -34,6 +35,7 @@ class _ScannerScreenState extends State<ScannerScreen> {
   String _modelStatus = 'Memuat model...';
 
   final AiService _aiService = AiService();
+  final CameraService _cameraService = CameraService();
 
   @override
   void initState() {
@@ -99,6 +101,62 @@ class _ScannerScreenState extends State<ScannerScreen> {
     try {
       final bytes = await picked.readAsBytes();
       final result = _aiService.classifyBytes(bytes);
+      if (!mounted) return;
+      await Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (context) => ResultScreen(
+            component: _componentForResult(result),
+            confidence: result.confidence,
+          ),
+        ),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Analisis foto gagal: $e')),
+      );
+    } finally {
+      if (mounted) setState(() => _isAnalyzing = false);
+    }
+  }
+
+  // Jalur HP: ambil foto pakai kamera bawaan (image_picker lewat
+  // CameraService), lalu klasifikasikan. Di desktop jalur ini bisa
+  // gagal dengan aman dan pengguna diarahkan ke tombol Pilih Foto.
+  Future<void> _takePhotoAndAnalyze() async {
+    if (_isAnalyzing || !_isModelReady) return;
+    final result = await _cameraService.takePhoto();
+    await _handlePhotoResult(result);
+  }
+
+  // Jalur HP: pilih foto dari galeri, lalu klasifikasikan.
+  Future<void> _pickGalleryAndAnalyze() async {
+    if (_isAnalyzing || !_isModelReady) return;
+    final result = await _cameraService.pickFromGallery();
+    await _handlePhotoResult(result);
+  }
+
+  Future<void> _handlePhotoResult(PhotoResult photo) async {
+    if (!mounted) return;
+    if (photo.file == null) {
+      // Dibatalkan pengguna: diam saja, bukan error.
+      if (photo.failure == null) return;
+      final message = switch (photo.failure!) {
+        PhotoFailure.permissionDenied =>
+          'Izin kamera ditolak. Izinkan kamera, atau pakai tombol Pilih Foto.',
+        PhotoFailure.permissionPermanentlyDenied =>
+          'Izin kamera ditolak permanen. Buka Pengaturan aplikasi, atau pakai tombol Pilih Foto.',
+        PhotoFailure.error =>
+          'Kamera/galeri tidak bisa dipakai di perangkat ini. Pakai tombol Pilih Foto.',
+      };
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(message)));
+      return;
+    }
+    setState(() => _isAnalyzing = true);
+    try {
+      final result = await _aiService.classify(photo.file!);
       if (!mounted) return;
       await Navigator.push(
         context,
@@ -260,6 +318,17 @@ class _ScannerScreenState extends State<ScannerScreen> {
                       label: Text(
                         _isAnalyzing ? 'Menganalisis...' : 'Pilih Foto',
                       ),
+                    ),
+                    ElevatedButton.icon(
+                      onPressed: _isModelReady ? _takePhotoAndAnalyze : null,
+                      icon: const Icon(Icons.photo_camera),
+                      label: const Text('Ambil Foto'),
+                    ),
+                    ElevatedButton.icon(
+                      onPressed:
+                          _isModelReady ? _pickGalleryAndAnalyze : null,
+                      icon: const Icon(Icons.photo_library),
+                      label: const Text('Galeri'),
                     ),
                     if (_cameraReady)
                       ElevatedButton.icon(

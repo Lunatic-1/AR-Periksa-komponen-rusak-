@@ -142,7 +142,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             backgroundColor: const Color(0xFF1E293B),
                             title: const Text('Tentang Aplikasi', style: TextStyle(color: Colors.white)),
                             content: const Text(
-                              'Aplikasi AR & AI Deteksi Kerusakan Komponen PC menggunakan model Computer Vision YOLOv8 dan visualisasi ARCore.',
+                              'Aplikasi deteksi kerusakan komponen PC (FAN, GPU, RAM) dari foto menggunakan model klasifikasi MobileNetV2 format TensorFlow Lite. Mode AR masih tahap pengembangan.',
                               style: TextStyle(color: Color(0xFFCBD5E1), fontSize: 13.5),
                             ),
                             actions: [
