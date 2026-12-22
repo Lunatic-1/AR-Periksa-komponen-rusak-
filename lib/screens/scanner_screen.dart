@@ -349,55 +349,72 @@ class _ScannerScreenState extends State<ScannerScreen> {
             ),
           const ScanOverlay(),
           Positioned(
-            left: 0,
-            right: 0,
-            bottom: 32,
-            child: Column(
-              children: [
-                Text(
-                  _modelStatus,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(color: Colors.white),
-                ),
-                if (_modelFailed) ...[
-                  const SizedBox(height: 8),
-                  ElevatedButton.icon(
-                    onPressed: _loadModel,
-                    icon: const Icon(Icons.refresh),
-                    label: const Text('Coba Muat Model Lagi'),
+            left: 16,
+            right: 16,
+            bottom: 24,
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 760),
+                child: Container(
+                  padding: const EdgeInsets.all(18),
+                  decoration: BoxDecoration(
+                    color: const Color(0xE60F172A),
+                    borderRadius: BorderRadius.circular(22),
+                    border: Border.all(color: const Color(0xFF22314D)),
                   ),
-                ],
-                const SizedBox(height: 12),
-                Wrap(
-                  spacing: 12,
-                  alignment: WrapAlignment.center,
-                  children: [
-                    ElevatedButton.icon(
-                      onPressed: _isModelReady ? _pickAndAnalyze : null,
-                      icon: const Icon(Icons.folder_open),
-                      label: Text(
-                        _isAnalyzing ? 'Menganalisis...' : 'Pilih Foto',
+                  child: Column(
+                    children: [
+                      Text(
+                        _modelStatus,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(color: Colors.white),
                       ),
-                    ),
-                    ElevatedButton.icon(
-                      onPressed: _isModelReady ? _takePhotoAndAnalyze : null,
-                      icon: const Icon(Icons.photo_camera),
-                      label: const Text('Ambil Foto'),
-                    ),
-                    ElevatedButton.icon(
-                      onPressed: _isModelReady ? _pickGalleryAndAnalyze : null,
-                      icon: const Icon(Icons.photo_library),
-                      label: const Text('Galeri'),
-                    ),
-                    if (_cameraReady)
-                      ElevatedButton.icon(
-                        onPressed: _isModelReady ? _analyzeFrame : null,
-                        icon: const Icon(Icons.camera_alt),
-                        label: const Text('Scan Kamera'),
+                      if (_modelFailed) ...[
+                        const SizedBox(height: 8),
+                        ElevatedButton.icon(
+                          onPressed: _loadModel,
+                          icon: const Icon(Icons.refresh),
+                          label: const Text('Coba Muat Model Lagi'),
+                        ),
+                      ],
+                      const SizedBox(height: 12),
+                      Wrap(
+                        spacing: 12,
+                        alignment: WrapAlignment.center,
+                        children: [
+                          ElevatedButton.icon(
+                            onPressed: _isModelReady ? _pickAndAnalyze : null,
+                            icon: const Icon(Icons.folder_open),
+                            label: Text(
+                              _isAnalyzing ? 'Menganalisis...' : 'Pilih Foto',
+                            ),
+                          ),
+                          ElevatedButton.icon(
+                            onPressed: _isModelReady
+                                ? _takePhotoAndAnalyze
+                                : null,
+                            icon: const Icon(Icons.photo_camera),
+                            label: const Text('Ambil Foto'),
+                          ),
+                          ElevatedButton.icon(
+                            onPressed: _isModelReady
+                                ? _pickGalleryAndAnalyze
+                                : null,
+                            icon: const Icon(Icons.photo_library),
+                            label: const Text('Galeri'),
+                          ),
+                          if (_cameraReady)
+                            ElevatedButton.icon(
+                              onPressed: _isModelReady ? _analyzeFrame : null,
+                              icon: const Icon(Icons.camera_alt),
+                              label: const Text('Scan Kamera'),
+                            ),
+                        ],
                       ),
-                  ],
+                    ],
+                  ),
                 ),
-              ],
+              ),
             ),
           ),
         ],
