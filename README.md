@@ -1,98 +1,101 @@
-
 # AR Periksa Komponen Rusak (`ar_maintenance`)
 
-Aplikasi Flutter (**AR Diagnostic Hub**) untuk membantu pemeriksaan awal kerusakan komponen komputer (PC) menggunakan klasifikasi gambar berbasis TensorFlow Lite (MobileNetV2), panduan SOP perbaikan, serta integrasi tampilan Augmented Reality (AR).
+Aplikasi Flutter untuk pemeriksaan awal kerusakan komponen komputer dari foto. Foto komponen diklasifikasikan di perangkat menggunakan model MobileNetV2 TensorFlow Lite, lalu hasilnya ditampilkan bersama panduan SOP perbaikan.
 
+Komponen yang didukung saat ini adalah FAN, GPU, dan RAM, dengan enam label:
 
-## Fitur Utama
+- `FAN_normal` / `FAN_damaged`
+- `GPU_normal` / `GPU_damaged`
+- `RAM_normal` / `RAM_damaged`
 
-- **Dashboard Monitoring Hardware** (`lib/screens/home_screen.dart`)
-  Menampilkan ringkasan status komponen dan akses cepat ke fitur pemindaian AI maupun AR.
-- **Pindai AI Komponen** (`lib/screens/scanner_screen.dart`, `lib/services/ai_service.dart`)
-  Mengklasifikasikan foto komponen melalui kamera, galeri, atau pemilih file desktop (*file selector*) ke dalam 6 kelas:
-  - `FAN_normal` / `FAN_damaged`
-  - `GPU_normal` / `GPU_damaged`
-  - `RAM_normal` / `RAM_damaged`
-- **Hasil Diagnosa & Detail Komponen** (`lib/screens/result_screen.dart`, `lib/screens/component_detail_screen.dart`)
-  Menampilkan status kesehatan komponen, persentase keyakinan (*confidence*) model, deskripsi temuan, dan langkah-langkah perbaikan.
-- **Panduan & SOP Perbaikan** (`lib/screens/maintenance_screen.dart`)
-  Daftar panduan perawatan dan perbaikan komponen lengkap dengan fitur pencarian dan filter status (*Komponen Rusak*, *Perlu Perhatian*, *Kondisi Baik*).
-- **Mode AR Scan** (`lib/screens/ar_scan_screen.dart`)
-  Antarmuka pemindaian AR menggunakan `ar_flutter_plugin` untuk penempatan objek komponen pada bidang kamera.
+## Fitur yang Sudah Berjalan
 
-## Teknologi & Package Utama
+- **Beranda** (`lib/screens/home_screen.dart`): menampilkan komponen yang didukung, cara memakai aplikasi, dan riwayat scan terakhir.
+- **Pindai AI** (`lib/screens/scanner_screen.dart`, `lib/services/ai_service.dart`): mengambil foto dari kamera, galeri, atau pemilih file, kemudian mengklasifikasikannya ke enam label di atas. Layar ini menampilkan status "Model siap" setelah model berhasil dimuat.
+- **Ambang keyakinan 60%**: hasil dengan tingkat keyakinan di bawah 60% tidak disimpan dan pengguna diminta mengambil foto ulang.
+- **Hasil pemeriksaan** (`lib/screens/result_screen.dart`): menampilkan label, status normal atau rusak, tingkat keyakinan, dan keterangan hasil.
+- **Panduan SOP** (`lib/screens/maintenance_screen.dart`, `lib/data/component_guides.dart`): panduan perawatan dan perbaikan FAN, GPU, dan RAM yang dapat dicari.
+- **Riwayat scan lokal** (`lib/services/history_service.dart`): hasil pemeriksaan dengan keyakinan minimal 60% disimpan di perangkat menggunakan `shared_preferences`, maksimal 50 catatan, dan dapat dihapus dari beranda.
 
-- **Framework:** Flutter (Dart SDK `^3.13.1`)
-- **AI / Machine Learning:** `tflite_flutter`, `image`
-- **Kamera & Input Gambar:** `camera`, `image_picker`, `file_selector`, `permission_handler`
-- **Augmented Reality:** `ar_flutter_plugin`, `vector_math`
+## Status Augmented Reality
+
+Visualisasi objek 3D Augmented Reality **belum diaktifkan**. Status ini diatur di `lib/services/ar_service.dart` (`ArService.isAvailable` bernilai `false`) karena model 3D komponen belum dibuat. Layar Mode AR (`lib/screens/ar_scan_screen.dart`) hanya menampilkan keterangan tersebut dan tidak membuka kamera AR.
+
+Aplikasi ini tidak menggunakan Unity, Vuforia, marker, server backend, maupun basis data daring. Klasifikasi foto berjalan sepenuhnya di perangkat pengguna.
+
+## Teknologi yang Digunakan
+
+| Teknologi | Versi/Paket | Fungsi |
+| --- | --- | --- |
+| Flutter dan Dart | Dart SDK `^3.13.1` | Antarmuka, navigasi, dan logika aplikasi |
+| MobileNetV2 | Bobot awal ImageNet | Arsitektur model klasifikasi citra enam label |
+| TensorFlow dan Keras (Python) | `training/train_mixed.py` | Pelatihan model dan konversi ke TensorFlow Lite |
+| TensorFlow Lite | `tflite_flutter ^0.11.0` | Inferensi model langsung di perangkat |
+| Camera | `camera ^0.10.5+9` | Mengambil foto dari kamera |
+| Image Picker | `image_picker ^1.1.2` | Memilih foto dari galeri |
+| File Selector | `file_selector ^0.9.4` | Memilih berkas foto dari penyimpanan |
+| Image | `image ^4.2.0` | Dekode foto, orientasi EXIF, dan resize 224 x 224 piksel |
+| Permission Handler | `permission_handler ^13.0.2` | Izin akses kamera |
+| Shared Preferences | `shared_preferences ^2.3.2` | Riwayat scan lokal |
 
 ## Struktur Proyek
 
 ```text
-├── assets/
-│   ├── labels/labels.txt                 # Daftar label 6 kelas model
-│   └── models/component_detector.tflite  # Model TFLite deteksi komponen
-├── dataset/                              # Dataset gambar komponen (train/test)
-├── lib/
-│   ├── data/sample_components.dart       # Data contoh komponen & SOP perbaikan
-│   ├── models/component_model.dart       # Model data komponen
-│   ├── screens/                          # Halaman UI (Home, Scanner, Result, Detail, SOP, AR)
-│   ├── services/                         # AiService, CameraService, ApiService
-│   └── widgets/                          # Komponen UI reusable (Card & ScanOverlay)
-├── training/
-│   └── train_mixed.py                    # Script training ulang model
-├── MODEL.md                              # Dokumentasi arsitektur, riwayat, & hasil uji model
-└── pubspec.yaml
-````
+assets/
+  labels/labels.txt                  # Enam label model
+  models/component_detector.tflite   # Model MobileNetV2 TensorFlow Lite
+dataset/                             # Foto komponen untuk pelatihan dan pengujian
+lib/
+  data/component_guides.dart         # Panduan SOP FAN, GPU, dan RAM
+  models/                            # DetectionResult, Component, ScanHistoryEntry
+  screens/                           # Beranda, Pindai AI, Hasil, Detail, SOP, Mode AR
+  services/                          # AiService, CameraService, HistoryService, ArService
+  widgets/                           # Komponen antarmuka
+training/train_mixed.py              # Skrip pelatihan ulang model
+MODEL.md                             # Riwayat dan hasil uji model
+pubspec.yaml
+```
 
-
-## Prasyarat
-
-- **Flutter SDK** & **Dart SDK** (`^3.13.1`)
-- **Untuk Windows (Desktop):** Visual Studio dengan workload _Desktop development with C++_
-- **Untuk Android:** Android SDK & perangkat Android fisik (disarankan untuk kamera/AR) dengan _USB Debugging_ aktif, atau Android Emulator
+Catatan: berkas `training/train.py`, `training/evaluate.py`, `training/convert_tflite.py`, dan `training/requirements.txt` masih kosong. Skrip pelatihan yang berisi adalah `training/train_mixed.py`.
 
 ## Cara Menjalankan
 
-1. **Clone repositori dan masuk ke folder proyek:**
+Prasyarat:
 
-   ```powershell
-   git clone https://github.com/Lunatic-1/AR-Periksa-komponen-rusak-.git
-   cd AR-Periksa-komponen-rusak-
-   ```
+- Flutter SDK dengan Dart SDK `^3.13.1`
+- Untuk Windows: Visual Studio dengan workload *Desktop development with C++*
+- Untuk Android: Android SDK dan perangkat atau emulator Android
 
-2. **Unduh dependencies:**
+```powershell
+git clone https://github.com/Lunatic-1/AR-Periksa-komponen-rusak-.git
+cd AR-Periksa-komponen-rusak-
+flutter pub get
+flutter run -d windows
+```
 
-   ```powershell
-   flutter pub get
-   ```
+Untuk Android, hubungkan perangkat atau jalankan emulator, lalu:
 
-3. **Jalankan aplikasi:**
-   - **Di Windows (Desktop)** — cocok untuk mengetes AI menggunakan fitur pilih file foto:
-     ```powershell
-     flutter run -d windows
-     ```
-   - **Di Android** — untuk menggunakan kamera HP & AR:
-     ```powershell
-     flutter devices
-     flutter run
-     ```
+```powershell
+flutter devices
+flutter run
+```
 
-> **Tips Windows:** Jika muncul error CMake terkait path `cl.exe` setelah update Visual Studio, bersihkan cache build terlebih dahulu:
->
-> ```powershell
-> flutter clean
-> flutter pub get
-> flutter run -d windows
-> ```
+Aplikasi tidak dapat dijalankan di Chrome karena `tflite_flutter` menggunakan `dart:ffi`.
 
-## Informasi Model AI
+## Model AI
 
-Model menggunakan **MobileNetV2** (pretrained ImageNet) dengan input ukuran `224x224` piksel RGB mentah `0–255` (normalisasi `Rescaling(1/255)` sudah tertanam di dalam model). Detail lengkap hasil pengujian dan keterbatasan model dapat dilihat di [MODEL.md](MODEL.md).
+Model menggunakan MobileNetV2 dengan bobot awal ImageNet dan kepala klasifikasi enam kelas, dikonversi ke TensorFlow Lite. Masukan model berupa foto 224 x 224 piksel dengan nilai piksel mentah 0-255, karena lapisan `Rescaling(1/255)` sudah berada di dalam model.
 
-## Keterbatasan Saat Ini
+Hasil uji model terakhir:
 
-- **Cakupan AI:** Model saat ini baru mendukung `FAN`, `GPU`, dan `RAM` (6 kelas), dengan data rusak yang sebagian besar masih berasal dari dataset sintetis. Hasil diagnosa merupakan indikasi awal dan tetap perlu pemeriksaan visual.
-- **Aset 3D AR:** File model 3D `.gltf` (`ram.gltf`, `gpu.gltf`, `motherboard.gltf`, `fan.gltf`, `psu.gltf`) yang direferensikan di `lib/data/sample_components.dart` belum tersedia di folder `assets/models/`.
-- **Penyimpanan Data:** Data komponen dan ringkasan dashboard masih menggunakan data contoh statis dari `lib/data/sample_components.dart` (belum ada penyimpanan riwayat scan persisten atau backend API).
+- Foto asli yang disisihkan dari pelatihan: 71/74 benar (95,9%).
+- Data uji sintetis: 156/180 benar (86,7%).
+
+Detail riwayat dan keterbatasan model ada di [MODEL.md](MODEL.md).
+
+## Keterbatasan
+
+- Cakupan model baru FAN, GPU, dan RAM. Motherboard, PSU, dan komponen lain belum didukung.
+- Kelas rusak sebagian besar masih berasal dari data sintetis karena foto komponen rusak asli yang tersedia sangat sedikit.
+- Hasil aplikasi adalah indikasi awal dari foto, bukan vonis kerusakan. Komponen tetap perlu diperiksa secara visual.
+- Visualisasi objek 3D AR belum aktif karena model 3D komponen belum dibuat.
