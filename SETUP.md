@@ -1,91 +1,88 @@
-# Setup Guide for AR-Periksa-komponen-rusak-
+# Panduan Setup AR Periksa Komponen Rusak
 
-## 1. Prerequisites
+Panduan ini untuk menjalankan aplikasi `ar_maintenance` dari repositori ini. Target utama aplikasi adalah Windows dan Android.
 
-- **Flutter SDK** (>= 3.13.1) – install from https://flutter.dev/docs/get-started/install
-- **Android SDK** (for Android devices/emulators) – included with Android Studio
-- **Xcode** (macOS only, for iOS builds)
-- **Chrome** (for web target)
-- **Visual Studio Build Tools** (Windows, for Windows target)
-- **Git** – to clone the repository
+## 1. Prasyarat
 
-## 2. Clone the Repository
+- Flutter SDK dengan Dart SDK `^3.13.1`
+- Git
+- Untuk Windows: Visual Studio dengan workload *Desktop development with C++*
+- Untuk Android: Android SDK dari Android Studio, serta perangkat Android atau emulator
 
-```bash
-git clone <URL-TO-YOUR-REPOSITORY>
-cd AR-Periksa-komponen-rusak-
-```
+Periksa instalasi Flutter dengan:
 
-Replace `<URL-TO-YOUR-REPOSITORY>` with the actual Git URL.
-
-## 3. Install Project Dependencies
-
-```bash
-flutter pub get
-```
-
-This will download all Dart/Flutter packages defined in `pubspec.yaml`.
-
-## 4. Verify the Installation
-
-Run the Flutter doctor to make sure everything is set up correctly:
-
-```bash
+```powershell
 flutter doctor
 ```
 
-Fix any issues reported before proceeding.
+## 2. Clone Repositori
 
-## 5. Running the Application
-
-You can run the app on any supported platform. Choose the device/target you want and execute the corresponding command:
-
-### Android
-
-```bash
-flutter run -d android
+```powershell
+git clone https://github.com/Lunatic-1/AR-Periksa-komponen-rusak-.git
+cd AR-Periksa-komponen-rusak-
 ```
 
-(Ensure an Android emulator or a physical device is connected.)
+## 3. Unduh Paket
 
-### iOS _(macOS only)_
-
-```bash
-flutter run -d ios
+```powershell
+flutter pub get
 ```
 
-(An iOS simulator or a connected iPhone is required.)
+Perintah ini mengunduh paket yang tercantum di `pubspec.yaml`, antara lain `tflite_flutter`, `camera`, `image_picker`, `file_selector`, `image`, `permission_handler`, dan `shared_preferences`.
 
-### Web (Chrome)
-
-```bash
-flutter run -d chrome
-```
-
-The app will launch in a Chrome browser tab.
+## 4. Jalankan Aplikasi
 
 ### Windows
 
-```bash
+```powershell
 flutter run -d windows
 ```
 
-(Visual Studio Build Tools must be installed.)
+Di Windows, foto komponen dapat dipilih melalui tombol Pilih Foto. Kamera juga dapat dipakai apabila kamera perangkat terdeteksi.
 
-## 6. Common Issues & Tips
+### Android
 
-- **Missing platform tools**: Re‑run `flutter doctor --android-licenses` or install Xcode command‑line tools.
-- **Asset not found**: Ensure any AR models are placed in `assets/models/` and declared in `pubspec.yaml` under the `assets:` section.
-- **Hot reload**: Press `r` in the terminal after the app starts to hot‑reload changes.
-- **Running on a physical device**: Enable developer mode on the device and allow USB debugging (Android) or trust the computer (iOS).
+Hubungkan perangkat Android dengan USB debugging aktif, atau jalankan emulator, lalu:
 
-## 7. Contributing
+```powershell
+flutter devices
+flutter run
+```
 
-1. Fork the repository.
-2. Create a new branch for your feature or bug fix.
-3. Commit and push your changes.
-4. Open a Pull Request describing what you changed.
+### Chrome Tidak Didukung
 
----
+Aplikasi tidak dapat dijalankan di Chrome karena `tflite_flutter` menggunakan `dart:ffi`. Gunakan target Windows atau Android.
 
-_This guide is intended for teammates who are new to the project. Feel free to extend it with platform‑specific notes or additional troubleshooting steps._
+## 5. Memeriksa Model
+
+Setelah aplikasi terbuka:
+
+1. Buka menu Pindai AI.
+2. Tunggu sampai status berubah menjadi "Model siap".
+3. Ambil foto komponen atau pilih foto dari galeri/file.
+4. Baca label, status normal atau rusak, dan tingkat keyakinan yang ditampilkan.
+
+Model yang dipakai adalah `assets/models/component_detector.tflite` dengan label di `assets/labels/labels.txt`. Kedua berkas tersebut sudah ada di repositori dan terdaftar sebagai aset di `pubspec.yaml`, jadi tidak perlu disalin manual.
+
+Hasil dengan tingkat keyakinan di bawah 60% tidak disimpan dan aplikasi akan meminta foto ulang. Hasil minimal 60% tersimpan di riwayat scan lokal pada perangkat.
+
+## 6. Masalah Umum
+
+- **Model gagal dimuat**: pastikan berkas `assets/models/component_detector.tflite` dan `assets/labels/labels.txt` ada, lalu jalankan ulang `flutter pub get`.
+- **Error build Windows setelah update Visual Studio**: bersihkan cache build, lalu jalankan lagi.
+
+  ```powershell
+  flutter clean
+  flutter pub get
+  flutter run -d windows
+  ```
+
+- **Kamera tidak terdeteksi**: gunakan tombol Pilih Foto atau Galeri untuk memilih foto komponen dari penyimpanan.
+- **Izin kamera ditolak**: izinkan akses kamera dari pengaturan perangkat, atau gunakan foto dari galeri/file.
+- **Hasil selalu diminta foto ulang**: tingkat keyakinan model di bawah 60%. Ambil foto lebih dekat, terang, dan fokus pada satu komponen FAN, GPU, atau RAM.
+
+## 7. Catatan
+
+- Visualisasi objek 3D Augmented Reality belum diaktifkan karena model 3D komponen belum dibuat. Fungsi yang berjalan adalah pemeriksaan komponen dari foto, panduan SOP, dan riwayat scan lokal.
+- Komponen yang didukung model saat ini hanya FAN, GPU, dan RAM.
+- Detail model dan hasil pengujiannya ada di [MODEL.md](MODEL.md), dan ringkasan proyek ada di [README.md](README.md).
