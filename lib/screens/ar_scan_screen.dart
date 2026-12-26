@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../services/ar_service.dart';
+import 'scanner_screen.dart';
 
 /// Halaman informasi mode AR.
 ///
@@ -14,17 +15,20 @@ class ARScanScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF0B111E),
+      backgroundColor: const Color(0xFFF6F7F9),
       appBar: AppBar(
-        backgroundColor: const Color(0xFF0F172A),
+        backgroundColor: const Color(0xFFFFFFFF),
         title: const Text(
           'Mode AR',
-          style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+          style: TextStyle(
+            color: Color(0xFF1C2128),
+            fontWeight: FontWeight.bold,
+          ),
         ),
         leading: IconButton(
           icon: const Icon(
             Icons.arrow_back_ios_new_rounded,
-            color: Colors.white,
+            color: Color(0xFF1C2128),
             size: 20,
           ),
           onPressed: () => Navigator.pop(context),
@@ -39,14 +43,14 @@ class ARScanScreen extends StatelessWidget {
               Icon(
                 Icons.view_in_ar_outlined,
                 size: 64,
-                color: Color(0xFF38BDF8),
+                color: Color(0xFF1F4E79),
               ),
               SizedBox(height: 16),
               Text(
                 'Visualisasi AR belum tersedia',
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  color: Colors.white,
+                  color: Color(0xFF1C2128),
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
                 ),
@@ -55,7 +59,17 @@ class ARScanScreen extends StatelessWidget {
               Text(
                 const ArService().unavailableReason,
                 textAlign: TextAlign.center,
-                style: TextStyle(color: Color(0xFFCBD5E1), height: 1.45),
+                style: TextStyle(color: Color(0xFF5A6270), height: 1.45),
+              ),
+              SizedBox(height: 20),
+              ElevatedButton(
+                onPressed: () {
+                  Navigator.pushReplacement(
+                    context,
+                    MaterialPageRoute(builder: (_) => const ScannerScreen()),
+                  );
+                },
+                child: const Text('Ke Pindai AI'),
               ),
             ],
           ),

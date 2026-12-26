@@ -10,11 +10,11 @@ class ComponentDetailScreen extends StatelessWidget {
   Color _getStatusColor() {
     switch (component.healthStatus) {
       case ComponentHealth.good:
-        return const Color(0xFF10B981);
+        return const Color(0xFF1B6B3A);
       case ComponentHealth.warning:
-        return const Color(0xFFF59E0B);
+        return const Color(0xFFB45309);
       case ComponentHealth.damaged:
-        return const Color(0xFFEF4444);
+        return const Color(0xFFA32A22);
     }
   }
 
@@ -23,22 +23,22 @@ class ComponentDetailScreen extends StatelessWidget {
     final statusColor = _getStatusColor();
 
     return Scaffold(
-      backgroundColor: const Color(0xFF0B111E),
+      backgroundColor: const Color(0xFFF6F7F9),
       appBar: AppBar(
-        backgroundColor: const Color(0xFF0F172A),
+        backgroundColor: const Color(0xFFFFFFFF),
         elevation: 0,
         title: Text(
           component.name,
           style: const TextStyle(
             fontSize: 16,
             fontWeight: FontWeight.bold,
-            color: Colors.white,
+            color: Color(0xFF1C2128),
           ),
         ),
         leading: IconButton(
           icon: const Icon(
             Icons.arrow_back_ios_new_rounded,
-            color: Colors.white,
+            color: Color(0xFF1C2128),
             size: 20,
           ),
           onPressed: () => Navigator.pop(context),
@@ -55,13 +55,13 @@ class ComponentDetailScreen extends StatelessWidget {
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   colors: [
-                    const Color(0xFF1E293B),
+                    const Color(0xFFE8EFF6),
                     statusColor.withValues(alpha: 0.15),
                   ],
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                 ),
-                borderRadius: BorderRadius.circular(20),
+                borderRadius: BorderRadius.circular(10),
                 border: Border.all(
                   color: statusColor.withValues(alpha: 0.4),
                   width: 1.5,
@@ -79,13 +79,13 @@ class ComponentDetailScreen extends StatelessWidget {
                           vertical: 6,
                         ),
                         decoration: BoxDecoration(
-                          color: Colors.black.withValues(alpha: 0.4),
+                          color: const Color(0xFFE8EFF6),
                           borderRadius: BorderRadius.circular(10),
                         ),
                         child: Text(
                           component.category,
                           style: const TextStyle(
-                            color: Color(0xFF38BDF8),
+                            color: Color(0xFF1F4E79),
                             fontWeight: FontWeight.w600,
                             fontSize: 12,
                           ),
@@ -98,7 +98,7 @@ class ComponentDetailScreen extends StatelessWidget {
                         ),
                         decoration: BoxDecoration(
                           color: statusColor.withValues(alpha: 0.2),
-                          borderRadius: BorderRadius.circular(20),
+                          borderRadius: BorderRadius.circular(10),
                           border: Border.all(color: statusColor),
                         ),
                         child: Text(
@@ -116,7 +116,7 @@ class ComponentDetailScreen extends StatelessWidget {
                   Text(
                     component.name,
                     style: const TextStyle(
-                      color: Colors.white,
+                      color: Color(0xFF1C2128),
                       fontSize: 22,
                       fontWeight: FontWeight.bold,
                     ),
@@ -125,7 +125,7 @@ class ComponentDetailScreen extends StatelessWidget {
                   Text(
                     component.description,
                     style: const TextStyle(
-                      color: Color(0xFF94A3B8),
+                      color: Color(0xFF5A6270),
                       fontSize: 13.5,
                       height: 1.4,
                     ),
@@ -139,7 +139,7 @@ class ComponentDetailScreen extends StatelessWidget {
             const Text(
               'Laporan Hasil Diagnostik',
               style: TextStyle(
-                color: Colors.white,
+                color: Color(0xFF1C2128),
                 fontSize: 16,
                 fontWeight: FontWeight.bold,
               ),
@@ -148,9 +148,9 @@ class ComponentDetailScreen extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: const Color(0xFF131D2E),
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+                color: const Color(0xFFFFFFFF),
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: const Color(0xFFD9DDE3)),
               ),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -167,7 +167,7 @@ class ComponentDetailScreen extends StatelessWidget {
                     child: Text(
                       component.issueDescription,
                       style: const TextStyle(
-                        color: Color(0xFFE2E8F0),
+                        color: Color(0xFF1C2128),
                         fontSize: 13.5,
                         height: 1.4,
                       ),
@@ -196,15 +196,16 @@ class ComponentDetailScreen extends StatelessWidget {
                   margin: const EdgeInsets.only(bottom: 10),
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF131D2E),
-                    borderRadius: BorderRadius.circular(12),
+                    color: const Color(0xFFFFFFFF),
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(color: const Color(0xFFD9DDE3)),
                   ),
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       CircleAvatar(
                         radius: 12,
-                        backgroundColor: const Color(0xFF0284C7),
+                        backgroundColor: const Color(0xFF1F4E79),
                         child: Text(
                           '$idx',
                           style: const TextStyle(
@@ -219,7 +220,7 @@ class ComponentDetailScreen extends StatelessWidget {
                         child: Text(
                           step,
                           style: const TextStyle(
-                            color: Color(0xFFCBD5E1),
+                            color: Color(0xFF5A6270),
                             fontSize: 13,
                             height: 1.35,
                           ),

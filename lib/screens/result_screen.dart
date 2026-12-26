@@ -17,28 +17,28 @@ class ResultScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDamaged = component.healthStatus == ComponentHealth.damaged;
     final statusColor = isDamaged
-        ? const Color(0xFFEF4444)
+        ? const Color(0xFFA32A22)
         : (component.healthStatus == ComponentHealth.warning
-              ? const Color(0xFFF59E0B)
-              : const Color(0xFF10B981));
+              ? const Color(0xFFB45309)
+              : const Color(0xFF1B6B3A));
 
     return Scaffold(
-      backgroundColor: const Color(0xFF0B111E),
+      backgroundColor: const Color(0xFFF6F7F9),
       appBar: AppBar(
-        backgroundColor: const Color(0xFF0F172A),
+        backgroundColor: const Color(0xFFFFFFFF),
         elevation: 0,
         title: const Text(
           'Hasil Diagnosa AI (MobileNetV2)',
           style: TextStyle(
             fontSize: 16,
             fontWeight: FontWeight.bold,
-            color: Colors.white,
+            color: Color(0xFF1C2128),
           ),
         ),
         leading: IconButton(
           icon: const Icon(
             Icons.arrow_back_ios_new_rounded,
-            color: Colors.white,
+            color: Color(0xFF1C2128),
             size: 20,
           ),
           onPressed: () => Navigator.pop(context),
@@ -63,7 +63,7 @@ class ResultScreen extends StatelessWidget {
                           child: CircularProgressIndicator(
                             value: confidence.clamp(0.0, 1.0),
                             strokeWidth: 10,
-                            backgroundColor: const Color(0xFF1E293B),
+                            backgroundColor: const Color(0xFFE8EFF6),
                             valueColor: AlwaysStoppedAnimation(statusColor),
                           ),
                         ),
@@ -79,9 +79,9 @@ class ResultScreen extends StatelessWidget {
                             ),
                             const SizedBox(height: 4),
                             Text(
-                              '${(confidence * 100).toStringAsFixed(1)}%',
+                              '${(confidence * 100).toStringAsFixed(1).replaceAll('.', ',')}%',
                               style: const TextStyle(
-                                color: Colors.white,
+                                color: Color(0xFF1C2128),
                                 fontSize: 20,
                                 fontWeight: FontWeight.bold,
                               ),
@@ -108,7 +108,7 @@ class ResultScreen extends StatelessWidget {
                 Text(
                   'Tingkat keyakinan model',
                   style: const TextStyle(
-                    color: Color(0xFF94A3B8),
+                    color: Color(0xFF5A6270),
                     fontSize: 13,
                   ),
                 ),
@@ -118,11 +118,9 @@ class ResultScreen extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.all(20),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF161F30),
-                    borderRadius: BorderRadius.circular(18),
-                    border: Border.all(
-                      color: Colors.white.withValues(alpha: 0.1),
-                    ),
+                    color: const Color(0xFFFFFFFF),
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(color: const Color(0xFFD9DDE3)),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -133,7 +131,7 @@ class ResultScreen extends StatelessWidget {
                           Text(
                             component.category,
                             style: const TextStyle(
-                              color: Color(0xFF38BDF8),
+                              color: Color(0xFF1F4E79),
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
                             ),
@@ -144,13 +142,13 @@ class ResultScreen extends StatelessWidget {
                               vertical: 3,
                             ),
                             decoration: BoxDecoration(
-                              color: const Color(0xFF0F172A),
+                              color: const Color(0xFFFFFFFF),
                               borderRadius: BorderRadius.circular(6),
                             ),
                             child: Text(
                               'ID: ${component.id}',
                               style: const TextStyle(
-                                color: Colors.white54,
+                                color: Color(0xFF5A6270),
                                 fontSize: 11,
                               ),
                             ),
@@ -161,22 +159,19 @@ class ResultScreen extends StatelessWidget {
                       Text(
                         component.name,
                         style: const TextStyle(
-                          color: Colors.white,
+                          color: Color(0xFF1C2128),
                           fontSize: 18,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
                       const SizedBox(height: 14),
-                      Container(
-                        height: 1,
-                        color: Colors.white.withValues(alpha: 0.08),
-                      ),
+                      Container(height: 1, color: const Color(0xFFD9DDE3)),
                       const SizedBox(height: 14),
 
                       const Text(
                         'Keterangan hasil:',
                         style: TextStyle(
-                          color: Color(0xFFCBD5E1),
+                          color: Color(0xFF5A6270),
                           fontSize: 12.5,
                           fontWeight: FontWeight.w600,
                         ),
@@ -185,7 +180,7 @@ class ResultScreen extends StatelessWidget {
                       Text(
                         component.issueDescription,
                         style: const TextStyle(
-                          color: Colors.white70,
+                          color: Color(0xFF1C2128),
                           fontSize: 13.5,
                           height: 1.4,
                         ),
@@ -210,7 +205,7 @@ class ResultScreen extends StatelessWidget {
                       );
                     },
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF0284C7),
+                      backgroundColor: const Color(0xFF1F4E79),
                       foregroundColor: Colors.white,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
@@ -233,8 +228,8 @@ class ResultScreen extends StatelessWidget {
                   child: OutlinedButton.icon(
                     onPressed: () => Navigator.pop(context),
                     style: OutlinedButton.styleFrom(
-                      foregroundColor: const Color(0xFF38BDF8),
-                      side: const BorderSide(color: Color(0xFF0284C7)),
+                      foregroundColor: const Color(0xFF1F4E79),
+                      side: const BorderSide(color: Color(0xFF1F4E79)),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
                       ),

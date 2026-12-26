@@ -22,16 +22,16 @@ class _MaintenanceScreenState extends State<MaintenanceScreen> {
     }).toList();
 
     return Scaffold(
-      backgroundColor: const Color(0xFF0B111E),
+      backgroundColor: const Color(0xFFF6F7F9),
       appBar: AppBar(
-        backgroundColor: const Color(0xFF0F172A),
+        backgroundColor: const Color(0xFFFFFFFF),
         elevation: 0,
         title: const Text(
           'Panduan & SOP Perbaikan',
           style: TextStyle(
             fontSize: 18,
             fontWeight: FontWeight.bold,
-            color: Colors.white,
+            color: Color(0xFF1C2128),
           ),
         ),
       ),
@@ -39,30 +39,33 @@ class _MaintenanceScreenState extends State<MaintenanceScreen> {
         children: [
           // Search & Filter header
           Container(
-            color: const Color(0xFF0F172A),
+            color: const Color(0xFFF6F7F9),
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
             child: Column(
               children: [
                 // Search field
                 TextField(
-                  style: const TextStyle(color: Colors.white, fontSize: 14),
+                  style: const TextStyle(
+                    color: Color(0xFF1C2128),
+                    fontSize: 14,
+                  ),
                   decoration: InputDecoration(
                     hintText: 'Cari komponen atau masalah...',
-                    hintStyle: const TextStyle(color: Color(0xFF64748B)),
+                    hintStyle: const TextStyle(color: Color(0xFF8A919C)),
                     prefixIcon: const Icon(
                       Icons.search_rounded,
-                      color: Color(0xFF38BDF8),
+                      color: Color(0xFF1F4E79),
                       size: 20,
                     ),
                     filled: true,
-                    fillColor: const Color(0xFF1E293B),
+                    fillColor: Colors.white,
                     contentPadding: const EdgeInsets.symmetric(
                       horizontal: 16,
                       vertical: 12,
                     ),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
-                      borderSide: BorderSide.none,
+                      borderSide: const BorderSide(color: Color(0xFFD9DDE3)),
                     ),
                   ),
                   onChanged: (val) {
@@ -83,13 +86,13 @@ class _MaintenanceScreenState extends State<MaintenanceScreen> {
                         Icon(
                           Icons.inventory_2_outlined,
                           size: 54,
-                          color: Colors.grey[600],
+                          color: const Color(0xFF8A919C),
                         ),
                         const SizedBox(height: 12),
                         Text(
                           'Tidak ada panduan yang cocok',
                           style: TextStyle(
-                            color: Colors.grey[400],
+                            color: const Color(0xFF5A6270),
                             fontSize: 14,
                           ),
                         ),
@@ -103,6 +106,45 @@ class _MaintenanceScreenState extends State<MaintenanceScreen> {
                       return MaintenanceCard(component: filtered[index]);
                     },
                   ),
+          ),
+          Container(
+            margin: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(color: const Color(0xFFD9DDE3)),
+            ),
+            child: const Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(
+                  Icons.warning_amber_rounded,
+                  color: Color(0xFFA32A22),
+                  size: 20,
+                ),
+                SizedBox(width: 10),
+                Expanded(
+                  child: Text.rich(
+                    TextSpan(
+                      children: [
+                        TextSpan(
+                          text: 'Sebelum memperbaiki\n',
+                          style: TextStyle(
+                            color: Color(0xFF1C2128),
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        TextSpan(
+                          text: 'Matikan PC dan cabut kabel daya.',
+                          style: TextStyle(color: Color(0xFF5A6270)),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ],
       ),

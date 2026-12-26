@@ -80,10 +80,9 @@ class _ScannerScreenState extends State<ScannerScreen> {
         builder: (dialogContext) => AlertDialog(
           title: const Text('Hasil belum cukup yakin'),
           content: Text(
-            'Prediksi terkuat ${result.label} hanya '
-            '${(result.confidence * 100).toStringAsFixed(1)}%. '
-            'Foto ulang komponen dari dekat, pastikan cahaya cukup '
-            'dan komponen mengisi sebagian besar foto.',
+            'Prediksi terkuat: ${result.label}, '
+            '${(result.confidence * 100).toStringAsFixed(1).replaceAll('.', ',')}%.\n'
+            'Foto ulang lebih dekat dengan cahaya cukup.',
           ),
           actions: [
             TextButton(
@@ -319,11 +318,7 @@ class _ScannerScreenState extends State<ScannerScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Scan Komponen'),
-        backgroundColor: Colors.black,
-        foregroundColor: Colors.white,
-      ),
+      appBar: AppBar(title: const Text('Scan Komponen')),
       body: Stack(
         children: [
           if (_cameraReady && _cameraController != null)
@@ -331,7 +326,7 @@ class _ScannerScreenState extends State<ScannerScreen> {
           else
             Positioned.fill(
               child: Container(
-                color: const Color(0xFF0B111E),
+                color: const Color(0xFFF6F7F9),
                 child: Center(
                   child: Padding(
                     padding: const EdgeInsets.all(24),
@@ -341,7 +336,7 @@ class _ScannerScreenState extends State<ScannerScreen> {
                         const Icon(
                           Icons.photo_library_outlined,
                           size: 64,
-                          color: Colors.white54,
+                          color: Color(0xFF1F4E79),
                         ),
                         const SizedBox(height: 16),
                         Text(
@@ -349,7 +344,7 @@ class _ScannerScreenState extends State<ScannerScreen> {
                               'Menyiapkan kamera... kalau lama, '
                                   'langsung pilih foto saja.',
                           textAlign: TextAlign.center,
-                          style: const TextStyle(color: Colors.white70),
+                          style: const TextStyle(color: Color(0xFF5A6270)),
                         ),
                       ],
                     ),
@@ -368,16 +363,46 @@ class _ScannerScreenState extends State<ScannerScreen> {
                 child: Container(
                   padding: const EdgeInsets.all(18),
                   decoration: BoxDecoration(
-                    color: const Color(0xE60F172A),
-                    borderRadius: BorderRadius.circular(22),
-                    border: Border.all(color: const Color(0xFF22314D)),
+                    color: const Color(0xF2FFFFFF),
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: const Color(0xFFD9DDE3)),
                   ),
                   child: Column(
                     children: [
-                      Text(
-                        _modelStatus,
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(
+                            Icons.circle,
+                            size: 10,
+                            color: _modelFailed
+                                ? const Color(0xFFA32A22)
+                                : _isModelReady
+                                ? const Color(0xFF1B6B3A)
+                                : const Color(0xFFB45309),
+                          ),
+                          const SizedBox(width: 6),
+                          Flexible(
+                            child: Text(
+                              _modelStatus,
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(
+                                color: Color(0xFF1C2128),
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 8),
+                      const Text(
+                        'Tips foto: dekatkan kamera, cukup cahaya, '
+                        'satu komponen per foto.',
                         textAlign: TextAlign.center,
-                        style: const TextStyle(color: Colors.white),
+                        style: TextStyle(
+                          color: Color(0xFF5A6270),
+                          fontSize: 13,
+                        ),
                       ),
                       if (_modelFailed) ...[
                         const SizedBox(height: 8),
@@ -392,7 +417,7 @@ class _ScannerScreenState extends State<ScannerScreen> {
                         spacing: 12,
                         alignment: WrapAlignment.center,
                         children: [
-                          ElevatedButton.icon(
+                          OutlinedButton.icon(
                             onPressed: _isModelReady ? _pickAndAnalyze : null,
                             icon: const Icon(Icons.folder_open),
                             label: Text(
@@ -406,7 +431,7 @@ class _ScannerScreenState extends State<ScannerScreen> {
                             icon: const Icon(Icons.photo_camera),
                             label: const Text('Ambil Foto'),
                           ),
-                          ElevatedButton.icon(
+                          OutlinedButton.icon(
                             onPressed: _isModelReady
                                 ? _pickGalleryAndAnalyze
                                 : null,
@@ -414,12 +439,20 @@ class _ScannerScreenState extends State<ScannerScreen> {
                             label: const Text('Galeri'),
                           ),
                           if (_cameraReady)
-                            ElevatedButton.icon(
+                            OutlinedButton.icon(
                               onPressed: _isModelReady ? _analyzeFrame : null,
                               icon: const Icon(Icons.camera_alt),
                               label: const Text('Scan Kamera'),
                             ),
                         ],
+                      ),
+                      const SizedBox(height: 10),
+                      const Text(
+                        'Format: jpg, jpeg, png, bmp, webp',
+                        style: TextStyle(
+                          color: Color(0xFF5A6270),
+                          fontSize: 12,
+                        ),
                       ),
                     ],
                   ),
