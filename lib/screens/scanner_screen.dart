@@ -99,6 +99,8 @@ class _ScannerScreenState extends State<ScannerScreen> {
   }
 
   Future<void> _initializeCamera() async {
+    await _cameraController?.dispose();
+    _cameraController = null;
     // Desktop: webcam bisa saja tidak ada / plugin kamera gagal.
     // Kegagalan kamera TIDAK boleh bikin aplikasi crash, karena
     // jalur utama di desktop adalah memilih file foto.
@@ -166,6 +168,12 @@ class _ScannerScreenState extends State<ScannerScreen> {
   // gagal dengan aman dan pengguna diarahkan ke tombol Pilih Foto.
   Future<void> _takePhotoAndAnalyze() async {
     if (_isAnalyzing || !_isModelReady) return;
+    // Kamera langsung (webcam Windows / kamera HP) didahulukan
+    // supaya tidak hanya mengandalkan gambar lokal.
+    if (_cameraReady) {
+      await _analyzeFrame();
+      return;
+    }
     final result = await _cameraService.takePhoto();
     await _handlePhotoResult(result);
   }
@@ -346,6 +354,20 @@ class _ScannerScreenState extends State<ScannerScreen> {
                           textAlign: TextAlign.center,
                           style: const TextStyle(color: Color(0xFF5A6270)),
                         ),
+                        if (_cameraError != null) ...[
+                          const SizedBox(height: 14),
+                          OutlinedButton.icon(
+                            onPressed: () {
+                              setState(() {
+                                _cameraError = null;
+                                _cameraReady = false;
+                              });
+                              _initializeCamera();
+                            },
+                            icon: const Icon(Icons.videocam_outlined),
+                            label: const Text('Coba Kamera Lagi'),
+                          ),
+                        ],
                       ],
                     ),
                   ),
@@ -458,12 +480,6 @@ class _ScannerScreenState extends State<ScannerScreen> {
                             icon: const Icon(Icons.photo_library),
                             label: const Text('Galeri'),
                           ),
-                          if (_cameraReady)
-                            OutlinedButton.icon(
-                              onPressed: _isModelReady ? _analyzeFrame : null,
-                              icon: const Icon(Icons.camera_alt),
-                              label: const Text('Scan Kamera'),
-                            ),
                         ],
                       ),
                       const SizedBox(height: 10),
