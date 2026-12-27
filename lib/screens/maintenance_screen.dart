@@ -22,7 +22,7 @@ class _MaintenanceScreenState extends State<MaintenanceScreen> {
     }).toList();
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF6F7F9),
+      backgroundColor: const Color(0xFFFBFBFA),
       appBar: AppBar(
         backgroundColor: const Color(0xFFFFFFFF),
         elevation: 0,
@@ -31,7 +31,7 @@ class _MaintenanceScreenState extends State<MaintenanceScreen> {
           style: TextStyle(
             fontSize: 18,
             fontWeight: FontWeight.bold,
-            color: Color(0xFF1C2128),
+            color: Color(0xFF16181A),
           ),
         ),
       ),
@@ -39,22 +39,22 @@ class _MaintenanceScreenState extends State<MaintenanceScreen> {
         children: [
           // Search & Filter header
           Container(
-            color: const Color(0xFFF6F7F9),
+            color: const Color(0xFFFBFBFA),
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
             child: Column(
               children: [
                 // Search field
                 TextField(
                   style: const TextStyle(
-                    color: Color(0xFF1C2128),
+                    color: Color(0xFF16181A),
                     fontSize: 14,
                   ),
                   decoration: InputDecoration(
                     hintText: 'Cari komponen atau masalah...',
-                    hintStyle: const TextStyle(color: Color(0xFF8A919C)),
+                    hintStyle: const TextStyle(color: Color(0xFF8A9096)),
                     prefixIcon: const Icon(
                       Icons.search_rounded,
-                      color: Color(0xFF1F4E79),
+                      color: Color(0xFF16181A),
                       size: 20,
                     ),
                     filled: true,
@@ -65,7 +65,7 @@ class _MaintenanceScreenState extends State<MaintenanceScreen> {
                     ),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
-                      borderSide: const BorderSide(color: Color(0xFFD9DDE3)),
+                      borderSide: const BorderSide(color: Color(0xFFE5E6E2)),
                     ),
                   ),
                   onChanged: (val) {
@@ -86,13 +86,13 @@ class _MaintenanceScreenState extends State<MaintenanceScreen> {
                         Icon(
                           Icons.inventory_2_outlined,
                           size: 54,
-                          color: const Color(0xFF8A919C),
+                          color: const Color(0xFF8A9096),
                         ),
                         const SizedBox(height: 12),
                         Text(
                           'Tidak ada panduan yang cocok',
                           style: TextStyle(
-                            color: const Color(0xFF5A6270),
+                            color: const Color(0xFF555B60),
                             fontSize: 14,
                           ),
                         ),
@@ -113,7 +113,7 @@ class _MaintenanceScreenState extends State<MaintenanceScreen> {
             decoration: BoxDecoration(
               color: Colors.white,
               borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: const Color(0xFFD9DDE3)),
+              border: Border.all(color: const Color(0xFFE5E6E2)),
             ),
             child: const Row(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -131,13 +131,13 @@ class _MaintenanceScreenState extends State<MaintenanceScreen> {
                         TextSpan(
                           text: 'Sebelum memperbaiki\n',
                           style: TextStyle(
-                            color: Color(0xFF1C2128),
+                            color: Color(0xFF16181A),
                             fontWeight: FontWeight.bold,
                           ),
                         ),
                         TextSpan(
                           text: 'Matikan PC dan cabut kabel daya.',
-                          style: TextStyle(color: Color(0xFF5A6270)),
+                          style: TextStyle(color: Color(0xFF555B60)),
                         ),
                       ],
                     ),

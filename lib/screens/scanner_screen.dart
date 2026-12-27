@@ -334,7 +334,7 @@ class _ScannerScreenState extends State<ScannerScreen> {
           else
             Positioned.fill(
               child: Container(
-                color: const Color(0xFFF6F7F9),
+                color: const Color(0xFFFBFBFA),
                 child: Center(
                   child: Padding(
                     padding: const EdgeInsets.all(24),
@@ -344,7 +344,7 @@ class _ScannerScreenState extends State<ScannerScreen> {
                         const Icon(
                           Icons.photo_library_outlined,
                           size: 64,
-                          color: Color(0xFF1F4E79),
+                          color: Color(0xFF16181A),
                         ),
                         const SizedBox(height: 16),
                         Text(
@@ -352,7 +352,7 @@ class _ScannerScreenState extends State<ScannerScreen> {
                               'Menyiapkan kamera... kalau lama, '
                                   'langsung pilih foto saja.',
                           textAlign: TextAlign.center,
-                          style: const TextStyle(color: Color(0xFF5A6270)),
+                          style: const TextStyle(color: Color(0xFF555B60)),
                         ),
                         if (_cameraError != null) ...[
                           const SizedBox(height: 14),
@@ -387,7 +387,7 @@ class _ScannerScreenState extends State<ScannerScreen> {
                   decoration: BoxDecoration(
                     color: const Color(0xF2FFFFFF),
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: const Color(0xFFD9DDE3)),
+                    border: Border.all(color: const Color(0xFFE5E6E2)),
                   ),
                   child: Column(
                     children: [
@@ -400,7 +400,7 @@ class _ScannerScreenState extends State<ScannerScreen> {
                             color: _modelFailed
                                 ? const Color(0xFFA32A22)
                                 : _isModelReady
-                                ? const Color(0xFF1B6B3A)
+                                ? const Color(0xFF5C940D)
                                 : const Color(0xFFB45309),
                           ),
                           const SizedBox(width: 6),
@@ -409,7 +409,7 @@ class _ScannerScreenState extends State<ScannerScreen> {
                               _modelStatus,
                               textAlign: TextAlign.center,
                               style: const TextStyle(
-                                color: Color(0xFF1C2128),
+                                color: Color(0xFF16181A),
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
@@ -422,7 +422,7 @@ class _ScannerScreenState extends State<ScannerScreen> {
                         'satu komponen per foto.',
                         textAlign: TextAlign.center,
                         style: TextStyle(
-                          color: Color(0xFF5A6270),
+                          color: Color(0xFF555B60),
                           fontSize: 13,
                         ),
                       ),
@@ -449,7 +449,7 @@ class _ScannerScreenState extends State<ScannerScreen> {
                             SizedBox(width: 10),
                             Text(
                               'Menganalisis...',
-                              style: TextStyle(color: Color(0xFF1C2128)),
+                              style: TextStyle(color: Color(0xFF16181A)),
                             ),
                           ],
                         ),
@@ -486,7 +486,7 @@ class _ScannerScreenState extends State<ScannerScreen> {
                       const Text(
                         'Format: jpg, jpeg, png, bmp, webp, avif, gif',
                         style: TextStyle(
-                          color: Color(0xFF5A6270),
+                          color: Color(0xFF555B60),
                           fontSize: 12,
                         ),
                       ),

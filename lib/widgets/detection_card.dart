@@ -11,7 +11,7 @@ class DetectionCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final statusColor = switch (component.healthStatus) {
-      ComponentHealth.good => const Color(0xFF1B6B3A),
+      ComponentHealth.good => const Color(0xFF5C940D),
       ComponentHealth.warning => const Color(0xFFB45309),
       ComponentHealth.damaged => const Color(0xFFA32A22),
     };
@@ -43,18 +43,18 @@ class DetectionCard extends StatelessWidget {
                   Text(
                     component.name,
                     style: const TextStyle(
-                      color: Color(0xFF1C2128),
+                      color: Color(0xFF16181A),
                       fontWeight: FontWeight.bold,
                     ),
                   ),
                   Text(
                     '${component.category} - ${component.healthStatusText}',
-                    style: const TextStyle(color: Color(0xFF5A6270)),
+                    style: const TextStyle(color: Color(0xFF555B60)),
                   ),
                 ],
               ),
             ),
-            const Icon(Icons.chevron_right_rounded, color: Color(0xFF8A919C)),
+            const Icon(Icons.chevron_right_rounded, color: Color(0xFF8A9096)),
           ],
         ),
       ),

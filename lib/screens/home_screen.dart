@@ -147,12 +147,12 @@ class _HomeScreenState extends State<HomeScreen> {
           const Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
-              Icon(Icons.air_rounded, size: 56, color: Colors.white),
-              Icon(Icons.memory_rounded, size: 72, color: Colors.white),
+              Icon(Icons.air_rounded, size: 56, color: Color(0xFFB7E332)),
+              Icon(Icons.memory_rounded, size: 72, color: Color(0xFFB7E332)),
               Icon(
                 Icons.developer_board_rounded,
                 size: 56,
-                color: Colors.white,
+                color: Color(0xFFB7E332),
               ),
             ],
           ),
@@ -169,14 +169,14 @@ class _HomeScreenState extends State<HomeScreen> {
           const SizedBox(height: 4),
           const Text(
             'MobileNetV2 · hasil tampil beserta tingkat keyakinan',
-            style: TextStyle(color: Color(0xFFDBE7F3), fontSize: 13),
+            style: TextStyle(color: Color(0xFFB7E332), fontSize: 13),
           ),
           const SizedBox(height: 12),
           ElevatedButton(
             onPressed: _openScanner,
             style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.white,
-              foregroundColor: kPrimary,
+              backgroundColor: const Color(0xFFB7E332),
+              foregroundColor: const Color(0xFF16181A),
             ),
             child: const Text('Mulai Periksa Komponen'),
           ),
