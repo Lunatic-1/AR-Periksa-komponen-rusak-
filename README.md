@@ -12,10 +12,10 @@ Komponen yang didukung saat ini adalah FAN, GPU, dan RAM, dengan enam label:
 
 - **Beranda** (`lib/screens/home_screen.dart`): menampilkan komponen yang didukung, cara memakai aplikasi, dan riwayat scan terakhir.
 - **Pindai AI** (`lib/screens/scanner_screen.dart`, `lib/services/ai_service.dart`): mengambil foto dari kamera, galeri, atau pemilih file, kemudian mengklasifikasikannya ke enam label di atas. Layar ini menampilkan status "Model siap" setelah model berhasil dimuat.
-- **Ambang keyakinan 60%**: hasil dengan tingkat keyakinan di bawah 60% tidak disimpan dan pengguna diminta mengambil foto ulang.
+- **Hasil selalu ditampilkan**: foto yang dianalisis tampil di layar hasil beserta status, tingkat keyakinan, dan penjelasan hasil, tanpa gerbang ambang keyakinan.
 - **Hasil pemeriksaan** (`lib/screens/result_screen.dart`): menampilkan label, status normal atau rusak, tingkat keyakinan, dan keterangan hasil.
 - **Panduan SOP** (`lib/screens/maintenance_screen.dart`, `lib/data/component_guides.dart`): panduan perawatan dan perbaikan FAN, GPU, dan RAM yang dapat dicari.
-- **Riwayat scan lokal** (`lib/services/history_service.dart`): hasil pemeriksaan dengan keyakinan minimal 60% disimpan di perangkat menggunakan `shared_preferences`, maksimal 50 catatan, dan dapat dihapus dari beranda.
+- **Riwayat scan lokal** (`lib/services/history_service.dart`): hasil pemeriksaan disimpan di perangkat menggunakan `shared_preferences`, maksimal 50 catatan, dan dapat dihapus dari beranda.
 
 ## Status Augmented Reality
 

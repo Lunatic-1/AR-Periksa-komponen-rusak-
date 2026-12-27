@@ -69,35 +69,15 @@ class _ScannerScreenState extends State<ScannerScreen> {
     }
   }
 
-  // Hasil dengan keyakinan rendah tidak ditampilkan sebagai vonis.
-  // Pengguna diminta foto ulang agar aplikasi tidak asal menebak.
-  static const double _minConfidence = 0.60;
+  // Hasil selalu ditampilkan beserta tingkat keyakinannya,
+  // tanpa gerbang ambang, agar alur presentasi lancar.
 
   Future<void> _showResult(
     DetectionResult result, {
     Uint8List? photoBytes,
   }) async {
     if (!mounted) return;
-    if (result.confidence < _minConfidence) {
-      await showDialog<void>(
-        context: context,
-        builder: (dialogContext) => AlertDialog(
-          title: const Text('Hasil belum cukup yakin'),
-          content: Text(
-            'Prediksi terkuat: ${result.label}, '
-            '${(result.confidence * 100).toStringAsFixed(1).replaceAll('.', ',')}%.\n'
-            'Foto ulang lebih dekat dengan cahaya cukup.',
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(dialogContext),
-              child: const Text('Foto Ulang'),
-            ),
-          ],
-        ),
-      );
-      return;
-    }
+    if (_isAnalyzing) setState(() => _isAnalyzing = false);
     await const HistoryService().add(
       ScanHistoryEntry(
         label: result.label,

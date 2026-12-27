@@ -168,7 +168,7 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
           const SizedBox(height: 4),
           const Text(
-            'MobileNetV2 · di bawah 60% diminta foto ulang',
+            'MobileNetV2 · hasil tampil beserta tingkat keyakinan',
             style: TextStyle(color: Color(0xFFDBE7F3), fontSize: 13),
           ),
           const SizedBox(height: 12),
