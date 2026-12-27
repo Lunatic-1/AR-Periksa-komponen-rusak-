@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 
 import '../models/component_model.dart';
@@ -7,10 +9,15 @@ class ResultScreen extends StatelessWidget {
   final Component component;
   final double confidence;
 
+  /// Foto yang dikirim pengguna dan dianalisis model.
+  /// Ditampilkan di bagian atas, penjelasan hasil ada di bawahnya.
+  final Uint8List? photoBytes;
+
   const ResultScreen({
     super.key,
     required this.component,
     required this.confidence,
+    this.photoBytes,
   });
 
   @override
@@ -50,7 +57,43 @@ class ResultScreen extends StatelessWidget {
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 760),
             child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                // Foto yang dianalisis AI
+                if (photoBytes != null) ...[
+                  Container(
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(color: const Color(0xFFD9DDE3)),
+                    ),
+                    padding: const EdgeInsets.all(10),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          'Foto yang dianalisis',
+                          style: TextStyle(
+                            color: Color(0xFF5A6270),
+                            fontSize: 13,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(8),
+                          child: Image.memory(
+                            photoBytes!,
+                            width: double.infinity,
+                            height: 260,
+                            fit: BoxFit.cover,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+                ],
                 // Lingkaran tingkat keyakinan model
                 Center(
                   child: SizedBox(
@@ -177,8 +220,20 @@ class ResultScreen extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 6),
-                      Text(
-                        component.issueDescription,
+                      Text.rich(
+                        TextSpan(
+                          children: [
+                            TextSpan(
+                              text: isDamaged ? 'Rusak: ' : 'Normal: ',
+                              style: TextStyle(
+                                color: statusColor,
+                                fontSize: 13.5,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            TextSpan(text: component.issueDescription),
+                          ],
+                        ),
                         style: const TextStyle(
                           color: Color(0xFF1C2128),
                           fontSize: 13.5,

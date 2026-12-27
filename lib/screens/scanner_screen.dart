@@ -7,6 +7,7 @@
 // Model dan AiService tidak berubah.
 
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:ar_maintenance/screens/result_screen.dart';
 import 'package:ar_maintenance/services/ai_service.dart';
@@ -72,7 +73,10 @@ class _ScannerScreenState extends State<ScannerScreen> {
   // Pengguna diminta foto ulang agar aplikasi tidak asal menebak.
   static const double _minConfidence = 0.60;
 
-  Future<void> _showResult(DetectionResult result) async {
+  Future<void> _showResult(
+    DetectionResult result, {
+    Uint8List? photoBytes,
+  }) async {
     if (!mounted) return;
     if (result.confidence < _minConfidence) {
       await showDialog<void>(
@@ -108,6 +112,7 @@ class _ScannerScreenState extends State<ScannerScreen> {
         builder: (context) => ResultScreen(
           component: _componentForResult(result),
           confidence: result.confidence,
+          photoBytes: photoBytes,
         ),
       ),
     );
@@ -121,7 +126,11 @@ class _ScannerScreenState extends State<ScannerScreen> {
       final cameras = await availableCameras();
       if (cameras.isEmpty) {
         if (mounted) {
-          setState(() => _cameraError = 'Kamera tidak ditemukan');
+          setState(
+            () => _cameraError =
+                'Kamera tidak ditemukan / tidak bisa dipakai. '
+                'Gunakan Pilih Foto.',
+          );
         }
         return;
       }
@@ -135,7 +144,11 @@ class _ScannerScreenState extends State<ScannerScreen> {
       if (mounted) setState(() => _cameraReady = true);
     } catch (e) {
       if (mounted) {
-        setState(() => _cameraError = 'Kamera tidak bisa dipakai: $e');
+        setState(
+          () => _cameraError =
+              'Kamera tidak ditemukan / tidak bisa dipakai. '
+              'Gunakan Pilih Foto.',
+        );
       }
     }
   }
@@ -157,11 +170,12 @@ class _ScannerScreenState extends State<ScannerScreen> {
     try {
       final bytes = await picked.readAsBytes();
       final result = _aiService.classifyBytes(bytes);
-      await _showResult(result);
+      await _showResult(result, photoBytes: bytes);
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text('Analisis foto gagal: $e')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Analisis foto gagal. Coba lagi.')),
+      );
     } finally {
       if (mounted) setState(() => _isAnalyzing = false);
     }
@@ -190,9 +204,11 @@ class _ScannerScreenState extends State<ScannerScreen> {
       if (photo.failure == null) return;
       final message = switch (photo.failure!) {
         PhotoFailure.permissionDenied =>
-          'Izin kamera ditolak. Izinkan kamera, atau pakai tombol Pilih Foto.',
-        PhotoFailure.permissionPermanentlyDenied => 'Izin kamera ditolak permanen. Buka Pengaturan aplikasi, atau pakai tombol Pilih Foto.',
-        PhotoFailure.error => 'Kamera/galeri tidak bisa dipakai di perangkat ini. Pakai tombol Pilih Foto.',
+          'Izin kamera ditolak. Izinkan kamera untuk mengambil foto.',
+        PhotoFailure.permissionPermanentlyDenied =>
+          'Aktifkan izin kamera lewat Pengaturan aplikasi.',
+        PhotoFailure.error =>
+          'Kamera tidak ditemukan / tidak bisa dipakai. Gunakan Pilih Foto.',
       };
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text(message)));
@@ -200,12 +216,14 @@ class _ScannerScreenState extends State<ScannerScreen> {
     }
     setState(() => _isAnalyzing = true);
     try {
+      final bytes = await photo.file!.readAsBytes();
       final result = await _aiService.classify(photo.file!);
-      await _showResult(result);
+      await _showResult(result, photoBytes: bytes);
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text('Analisis foto gagal: $e')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Analisis foto gagal. Coba lagi.')),
+      );
     } finally {
       if (mounted) setState(() => _isAnalyzing = false);
     }
@@ -302,14 +320,16 @@ class _ScannerScreenState extends State<ScannerScreen> {
       final XFile photo = await controller.takePicture();
 
       // 2. Kirim foto ke model TFLite.
+      final bytes = await photo.readAsBytes();
       final result = await _aiService.classify(File(photo.path));
 
-      // 3. Tampilkan hasil ASLI: label + confidence dari model.
-      await _showResult(result);
+      // 3. Tampilkan foto beserta hasil ASLI: label + confidence.
+      await _showResult(result, photoBytes: bytes);
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text('Scan gagal: $e')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Analisis foto gagal. Coba lagi.')),
+      );
     } finally {
       if (mounted) setState(() => _isAnalyzing = false);
     }
@@ -406,10 +426,30 @@ class _ScannerScreenState extends State<ScannerScreen> {
                       ),
                       if (_modelFailed) ...[
                         const SizedBox(height: 8),
-                        ElevatedButton.icon(
-                          onPressed: _loadModel,
-                          icon: const Icon(Icons.refresh),
-                          label: const Text('Coba Muat Model Lagi'),
+                        SizedBox(
+                          width: double.infinity,
+                          child: OutlinedButton(
+                            onPressed: _loadModel,
+                            child: const Text('Coba Muat Model Lagi'),
+                          ),
+                        ),
+                      ],
+                      if (_isAnalyzing) ...[
+                        const SizedBox(height: 12),
+                        const Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            SizedBox(
+                              width: 18,
+                              height: 18,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            ),
+                            SizedBox(width: 10),
+                            Text(
+                              'Menganalisis...',
+                              style: TextStyle(color: Color(0xFF1C2128)),
+                            ),
+                          ],
                         ),
                       ],
                       const SizedBox(height: 12),
