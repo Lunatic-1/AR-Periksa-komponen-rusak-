@@ -13,6 +13,7 @@
 //   foto. Itu sudah terbukti waktu pengujian 11 Nov 2026.
 
 import 'dart:io';
+import 'dart:ui' as ui;
 
 import 'package:flutter/services.dart';
 import 'package:image/image.dart' as img;
@@ -71,15 +72,30 @@ class AiService {
 
   /// Versi yang sama, tapi inputnya bytes (berguna kalau fotonya
   /// sudah di-memory, bukan dari File).
-  DetectionResult classifyBytes(Uint8List bytes) {
+  Future<DetectionResult> classifyBytes(Uint8List bytes) async {
     if (!_isLoaded || _interpreter == null) {
       throw StateError('Model belum dimuat. Panggil await loadModel() dulu.');
     }
 
-    // --- LANGKAH A: decode JPG/PNG jadi gambar ---
-    final decoded = img.decodeImage(bytes);
+    // --- LANGKAH A: decode gambar ---
+    // Gambar unduhan dari Chrome sering berformat WebP/AVIF atau
+    // JPEG progresif yang gagal dibaca decoder biasa, jadi ada
+    // jalur cadangan memakai codec gambar bawaan Flutter.
+    var decoded = img.decodeImage(bytes);
+    decoded ??= await _decodeWithFlutterCodec(bytes);
     if (decoded == null) {
-      throw ArgumentError('Gambar tidak bisa dibaca (bukan JPG/PNG?).');
+      throw ArgumentError('Gambar tidak bisa dibaca.');
+    }
+    // Gambar transparan diratakan ke latar putih agar piksel
+    // transparan tidak terbaca hitam oleh model.
+    if (decoded.numChannels == 4) {
+      final flat = img.Image(
+        width: decoded.width,
+        height: decoded.height,
+        numChannels: 3,
+      );
+      img.fill(flat, color: img.ColorRgb8(255, 255, 255));
+      decoded = img.compositeImage(flat, decoded);
     }
 
     // Foto kamera HP sering menyimpan orientasi di EXIF. Terapkan
@@ -124,6 +140,28 @@ class AiService {
       label: _labels[bestIndex],
       confidence: scores[bestIndex],
     );
+  }
+
+  /// Cadangan decode memakai codec bawaan Flutter (mendukung
+  /// WebP dan format unduhan browser lain yang tidak terbaca
+  /// package image).
+  Future<img.Image?> _decodeWithFlutterCodec(Uint8List bytes) async {
+    try {
+      final codec = await ui.instantiateImageCodec(bytes);
+      final frame = await codec.getNextFrame();
+      final data = await frame.image.toByteData(
+        format: ui.ImageByteFormat.rawRgba,
+      );
+      if (data == null) return null;
+      return img.Image.fromBytes(
+        width: frame.image.width,
+        height: frame.image.height,
+        bytes: data.buffer,
+        numChannels: 4,
+      );
+    } catch (_) {
+      return null;
+    }
   }
 
   void dispose() {

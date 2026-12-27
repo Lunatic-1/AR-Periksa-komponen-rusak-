@@ -141,7 +141,7 @@ class _ScannerScreenState extends State<ScannerScreen> {
     if (_isAnalyzing || !_isModelReady) return;
     const typeGroup = fs.XTypeGroup(
       label: 'Foto komponen',
-      extensions: <String>['jpg', 'jpeg', 'png', 'bmp', 'webp'],
+      extensions: <String>['jpg', 'jpeg', 'png', 'bmp', 'webp', 'avif', 'gif'],
     );
     final fs.XFile? picked = await fs.openFile(
       acceptedTypeGroups: <fs.XTypeGroup>[typeGroup],
@@ -151,7 +151,7 @@ class _ScannerScreenState extends State<ScannerScreen> {
     setState(() => _isAnalyzing = true);
     try {
       final bytes = await picked.readAsBytes();
-      final result = _aiService.classifyBytes(bytes);
+      final result = await _aiService.classifyBytes(bytes);
       await _showResult(result, photoBytes: bytes);
     } catch (e) {
       if (!mounted) return;
@@ -484,7 +484,7 @@ class _ScannerScreenState extends State<ScannerScreen> {
                       ),
                       const SizedBox(height: 10),
                       const Text(
-                        'Format: jpg, jpeg, png, bmp, webp',
+                        'Format: jpg, jpeg, png, bmp, webp, avif, gif',
                         style: TextStyle(
                           color: Color(0xFF5A6270),
                           fontSize: 12,
