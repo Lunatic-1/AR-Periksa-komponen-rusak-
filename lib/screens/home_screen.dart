@@ -15,6 +15,7 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   int _currentIndex = 0;
+  bool _scannerVisited = false;
   late Future<List<ScanHistoryEntry>> _history;
 
   @override
@@ -23,14 +24,15 @@ class _HomeScreenState extends State<HomeScreen> {
     _history = const HistoryService().load();
   }
 
-  Future<void> _openScanner() async {
-    await Navigator.push(
-      context,
-      MaterialPageRoute(builder: (_) => const ScannerScreen()),
-    );
-    if (!mounted) return;
+  // Pindai AI adalah tab, bukan halaman push. Dengan begitu
+  // pratinjau kamera tidak dibongkar saat berpindah ke Beranda
+  // atau Panduan SOP, yang sebelumnya membuat aplikasi tertutup
+  // sendiri (force close) setelah selesai menganalisis.
+  void _selectTab(int index) {
     setState(() {
-      _history = const HistoryService().load();
+      _currentIndex = index;
+      if (index == 1) _scannerVisited = true;
+      if (index == 0) _history = const HistoryService().load();
     });
   }
 
@@ -40,17 +42,18 @@ class _HomeScreenState extends State<HomeScreen> {
       backgroundColor: kBackground,
       body: IndexedStack(
         index: _currentIndex,
-        children: [_buildHome(), const MaintenanceScreen()],
+        children: [
+          _buildHome(),
+          if (_scannerVisited)
+            const ScannerScreen()
+          else
+            const SizedBox.shrink(),
+          const MaintenanceScreen(),
+        ],
       ),
       bottomNavigationBar: NavigationBar(
-        selectedIndex: _currentIndex == 0 ? 0 : 2,
-        onDestinationSelected: (index) {
-          if (index == 1) {
-            _openScanner();
-          } else {
-            setState(() => _currentIndex = index == 0 ? 0 : 1);
-          }
-        },
+        selectedIndex: _currentIndex,
+        onDestinationSelected: _selectTab,
         destinations: const [
           NavigationDestination(
             icon: Icon(Icons.home_outlined, color: kMuted),
@@ -87,7 +90,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 _hero(),
                 const SizedBox(height: 10),
                 OutlinedButton(
-                  onPressed: () => setState(() => _currentIndex = 1),
+                  onPressed: () => _selectTab(2),
                   style: OutlinedButton.styleFrom(
                     backgroundColor: const Color(0xFF161918),
                   ),
@@ -174,7 +177,7 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
           const SizedBox(height: 12),
           ElevatedButton(
-            onPressed: _openScanner,
+            onPressed: () => _selectTab(1),
             style: ElevatedButton.styleFrom(
               backgroundColor: const Color(0xFFB7E332),
               foregroundColor: const Color(0xFFEEF0EA),

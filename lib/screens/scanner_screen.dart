@@ -340,7 +340,10 @@ class _ScannerScreenState extends State<ScannerScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Scan Komponen')),
+      appBar: AppBar(
+        title: const Text('Scan Komponen'),
+        automaticallyImplyLeading: false,
+      ),
       body: Stack(
         children: [
           if (_cameraReady && _cameraController != null)
