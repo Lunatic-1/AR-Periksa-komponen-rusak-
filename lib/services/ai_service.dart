@@ -24,9 +24,12 @@ import '../models/detection_result.dart';
 export '../models/detection_result.dart';
 
 class AiService {
-  Interpreter? _interpreter;
-  List<String> _labels = [];
-  bool _isLoaded = false;
+  // Model dimuat sekali dan dipakai bersama. Menutup interpreter
+  // lalu memuat ulang berulang kali bisa menutup aplikasi karena
+  // crash native, jadi dispose tidak menutup model.
+  static Interpreter? _interpreter;
+  static List<String> _labels = [];
+  static bool _isLoaded = false;
 
   bool get isLoaded => _isLoaded;
 
@@ -165,8 +168,6 @@ class AiService {
   }
 
   void dispose() {
-    _interpreter?.close();
-    _interpreter = null;
-    _isLoaded = false;
+    // Sengaja kosong: model tetap hidup selama aplikasi berjalan.
   }
 }

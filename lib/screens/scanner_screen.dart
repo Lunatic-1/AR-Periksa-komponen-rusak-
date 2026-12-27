@@ -28,8 +28,14 @@ class ScannerScreen extends StatefulWidget {
 }
 
 class _ScannerScreenState extends State<ScannerScreen> {
-  CameraController? _cameraController;
-  Future<void>? _initializeControllerFuture;
+  // Kamera dipakai bersama antar kunjungan ke layar ini dan tidak
+  // di-dispose saat layar ditutup. Plugin kamera Windows bisa
+  // menutup aplikasi (crash native) bila controller dibuat dan
+  // dibuang berulang kali, misalnya saat ganti komponen/layar.
+  static CameraController? _sharedController;
+  static Future<void>? _sharedInit;
+
+  CameraController? get _cameraController => _sharedController;
   bool _isAnalyzing = false;
   bool _cameraReady = false;
   String? _cameraError;
@@ -99,32 +105,39 @@ class _ScannerScreenState extends State<ScannerScreen> {
   }
 
   Future<void> _initializeCamera() async {
-    await _cameraController?.dispose();
-    _cameraController = null;
     // Desktop: webcam bisa saja tidak ada / plugin kamera gagal.
     // Kegagalan kamera TIDAK boleh bikin aplikasi crash, karena
     // jalur utama di desktop adalah memilih file foto.
     try {
-      final cameras = await availableCameras();
-      if (cameras.isEmpty) {
-        if (mounted) {
-          setState(
-            () => _cameraError =
-                'Kamera tidak ditemukan / tidak bisa dipakai. '
-                'Gunakan Pilih Foto.',
-          );
+      if (_sharedController == null) {
+        final cameras = await availableCameras();
+        if (cameras.isEmpty) {
+          if (mounted) {
+            setState(
+              () => _cameraError =
+                  'Kamera tidak ditemukan / tidak bisa dipakai. '
+                  'Gunakan Pilih Foto.',
+            );
+          }
+          return;
         }
-        return;
+        _sharedController = CameraController(
+          cameras.first,
+          ResolutionPreset.high,
+          enableAudio: false,
+        );
+        _sharedInit = _sharedController!.initialize();
       }
-      _cameraController = CameraController(
-        cameras.first,
-        ResolutionPreset.high,
-        enableAudio: false,
-      );
-      _initializeControllerFuture = _cameraController!.initialize();
-      await _initializeControllerFuture!.timeout(const Duration(seconds: 8));
-      if (mounted) setState(() => _cameraReady = true);
+      await _sharedInit!.timeout(const Duration(seconds: 8));
+      if (mounted) {
+        setState(() {
+          _cameraReady = _sharedController!.value.isInitialized;
+          if (_cameraReady) _cameraError = null;
+        });
+      }
     } catch (e) {
+      _sharedController = null;
+      _sharedInit = null;
       if (mounted) {
         setState(
           () => _cameraError =
@@ -219,8 +232,9 @@ class _ScannerScreenState extends State<ScannerScreen> {
 
   @override
   void dispose() {
-    _cameraController?.dispose();
-    _aiService.dispose();
+    // Kamera dan model sengaja tidak di-dispose di sini agar
+    // kunjungan berikutnya memakai yang sama dan aplikasi tidak
+    // tertutup sendiri karena crash native plugin.
     super.dispose();
   }
 
@@ -362,6 +376,8 @@ class _ScannerScreenState extends State<ScannerScreen> {
                                 _cameraError = null;
                                 _cameraReady = false;
                               });
+                              _sharedController = null;
+                              _sharedInit = null;
                               _initializeCamera();
                             },
                             icon: const Icon(Icons.videocam_outlined),
