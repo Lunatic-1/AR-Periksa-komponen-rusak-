@@ -11,9 +11,9 @@ class DetectionCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final statusColor = switch (component.healthStatus) {
-      ComponentHealth.good => const Color(0xFF5C940D),
+      ComponentHealth.good => const Color(0xFFB7E332),
       ComponentHealth.warning => const Color(0xFFB45309),
-      ComponentHealth.damaged => const Color(0xFFA32A22),
+      ComponentHealth.damaged => const Color(0xFFE5534B),
     };
 
     return InkWell(
@@ -23,7 +23,7 @@ class DetectionCard extends StatelessWidget {
         margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: const Color(0xFFFFFFFF),
+          color: const Color(0x161918FF),
           borderRadius: BorderRadius.circular(14),
           border: Border.all(color: statusColor.withValues(alpha: 0.35)),
         ),
@@ -43,18 +43,18 @@ class DetectionCard extends StatelessWidget {
                   Text(
                     component.name,
                     style: const TextStyle(
-                      color: Color(0xFF16181A),
+                      color: Color(0xFFEEF0EA),
                       fontWeight: FontWeight.bold,
                     ),
                   ),
                   Text(
                     '${component.category} - ${component.healthStatusText}',
-                    style: const TextStyle(color: Color(0xFF555B60)),
+                    style: const TextStyle(color: Color(0xFFA6ACA2)),
                   ),
                 ],
               ),
             ),
-            const Icon(Icons.chevron_right_rounded, color: Color(0xFF8A9096)),
+            const Icon(Icons.chevron_right_rounded, color: Color(0xFF767D72)),
           ],
         ),
       ),

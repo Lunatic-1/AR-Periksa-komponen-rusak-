@@ -334,7 +334,7 @@ class _ScannerScreenState extends State<ScannerScreen> {
           else
             Positioned.fill(
               child: Container(
-                color: const Color(0xFFFBFBFA),
+                color: const Color(0xFF101211),
                 child: Center(
                   child: Padding(
                     padding: const EdgeInsets.all(24),
@@ -344,7 +344,7 @@ class _ScannerScreenState extends State<ScannerScreen> {
                         const Icon(
                           Icons.photo_library_outlined,
                           size: 64,
-                          color: Color(0xFF16181A),
+                          color: Color(0xFFEEF0EA),
                         ),
                         const SizedBox(height: 16),
                         Text(
@@ -352,7 +352,7 @@ class _ScannerScreenState extends State<ScannerScreen> {
                               'Menyiapkan kamera... kalau lama, '
                                   'langsung pilih foto saja.',
                           textAlign: TextAlign.center,
-                          style: const TextStyle(color: Color(0xFF555B60)),
+                          style: const TextStyle(color: Color(0xFFA6ACA2)),
                         ),
                         if (_cameraError != null) ...[
                           const SizedBox(height: 14),
@@ -385,9 +385,9 @@ class _ScannerScreenState extends State<ScannerScreen> {
                 child: Container(
                   padding: const EdgeInsets.all(18),
                   decoration: BoxDecoration(
-                    color: const Color(0xF2FFFFFF),
+                    color: const Color(0xF2161918),
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: const Color(0xFFE5E6E2)),
+                    border: Border.all(color: const Color(0xFF262B26)),
                   ),
                   child: Column(
                     children: [
@@ -398,9 +398,9 @@ class _ScannerScreenState extends State<ScannerScreen> {
                             Icons.circle,
                             size: 10,
                             color: _modelFailed
-                                ? const Color(0xFFA32A22)
+                                ? const Color(0xFFE5534B)
                                 : _isModelReady
-                                ? const Color(0xFF5C940D)
+                                ? const Color(0xFFB7E332)
                                 : const Color(0xFFB45309),
                           ),
                           const SizedBox(width: 6),
@@ -409,7 +409,7 @@ class _ScannerScreenState extends State<ScannerScreen> {
                               _modelStatus,
                               textAlign: TextAlign.center,
                               style: const TextStyle(
-                                color: Color(0xFF16181A),
+                                color: Color(0xFFEEF0EA),
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
@@ -422,7 +422,7 @@ class _ScannerScreenState extends State<ScannerScreen> {
                         'satu komponen per foto.',
                         textAlign: TextAlign.center,
                         style: TextStyle(
-                          color: Color(0xFF555B60),
+                          color: Color(0xFFA6ACA2),
                           fontSize: 13,
                         ),
                       ),
@@ -449,7 +449,7 @@ class _ScannerScreenState extends State<ScannerScreen> {
                             SizedBox(width: 10),
                             Text(
                               'Menganalisis...',
-                              style: TextStyle(color: Color(0xFF16181A)),
+                              style: TextStyle(color: Color(0xFFEEF0EA)),
                             ),
                           ],
                         ),
@@ -486,7 +486,7 @@ class _ScannerScreenState extends State<ScannerScreen> {
                       const Text(
                         'Format: jpg, jpeg, png, bmp, webp, avif, gif',
                         style: TextStyle(
-                          color: Color(0xFF555B60),
+                          color: Color(0xFFA6ACA2),
                           fontSize: 12,
                         ),
                       ),

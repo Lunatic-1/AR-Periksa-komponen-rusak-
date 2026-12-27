@@ -24,28 +24,28 @@ class ResultScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDamaged = component.healthStatus == ComponentHealth.damaged;
     final statusColor = isDamaged
-        ? const Color(0xFFA32A22)
+        ? const Color(0xFFE5534B)
         : (component.healthStatus == ComponentHealth.warning
               ? const Color(0xFFB45309)
-              : const Color(0xFF5C940D));
+              : const Color(0xFFB7E332));
 
     return Scaffold(
-      backgroundColor: const Color(0xFFFBFBFA),
+      backgroundColor: const Color(0xFF101211),
       appBar: AppBar(
-        backgroundColor: const Color(0xFFFFFFFF),
+        backgroundColor: const Color(0x161918FF),
         elevation: 0,
         title: const Text(
           'Hasil Diagnosa AI (MobileNetV2)',
           style: TextStyle(
             fontSize: 16,
             fontWeight: FontWeight.bold,
-            color: Color(0xFF16181A),
+            color: Color(0xFFEEF0EA),
           ),
         ),
         leading: IconButton(
           icon: const Icon(
             Icons.arrow_back_ios_new_rounded,
-            color: Color(0xFF16181A),
+            color: Color(0xFFEEF0EA),
             size: 20,
           ),
           onPressed: () => Navigator.pop(context),
@@ -63,9 +63,9 @@ class ResultScreen extends StatelessWidget {
                 if (photoBytes != null) ...[
                   Container(
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: const Color(0xFF161918),
                       borderRadius: BorderRadius.circular(10),
-                      border: Border.all(color: const Color(0xFFE5E6E2)),
+                      border: Border.all(color: const Color(0xFF262B26)),
                     ),
                     padding: const EdgeInsets.all(10),
                     child: Column(
@@ -74,7 +74,7 @@ class ResultScreen extends StatelessWidget {
                         const Text(
                           'Foto yang dianalisis',
                           style: TextStyle(
-                            color: Color(0xFF555B60),
+                            color: Color(0xFFA6ACA2),
                             fontSize: 13,
                             fontWeight: FontWeight.bold,
                           ),
@@ -106,7 +106,7 @@ class ResultScreen extends StatelessWidget {
                           child: CircularProgressIndicator(
                             value: confidence.clamp(0.0, 1.0),
                             strokeWidth: 10,
-                            backgroundColor: const Color(0xFFF1F2EE),
+                            backgroundColor: const Color(0xFF1D221D),
                             valueColor: AlwaysStoppedAnimation(statusColor),
                           ),
                         ),
@@ -124,7 +124,7 @@ class ResultScreen extends StatelessWidget {
                             Text(
                               '${(confidence * 100).toStringAsFixed(1).replaceAll('.', ',')}%',
                               style: const TextStyle(
-                                color: Color(0xFF16181A),
+                                color: Color(0xFFEEF0EA),
                                 fontSize: 20,
                                 fontWeight: FontWeight.bold,
                               ),
@@ -151,7 +151,7 @@ class ResultScreen extends StatelessWidget {
                 Text(
                   'Tingkat keyakinan model',
                   style: const TextStyle(
-                    color: Color(0xFF555B60),
+                    color: Color(0xFFA6ACA2),
                     fontSize: 13,
                   ),
                 ),
@@ -161,9 +161,9 @@ class ResultScreen extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.all(20),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFFFFFFF),
+                    color: const Color(0x161918FF),
                     borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: const Color(0xFFE5E6E2)),
+                    border: Border.all(color: const Color(0xFF262B26)),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -174,7 +174,7 @@ class ResultScreen extends StatelessWidget {
                           Text(
                             component.category,
                             style: const TextStyle(
-                              color: Color(0xFF16181A),
+                              color: Color(0xFFEEF0EA),
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
                             ),
@@ -185,13 +185,13 @@ class ResultScreen extends StatelessWidget {
                               vertical: 3,
                             ),
                             decoration: BoxDecoration(
-                              color: const Color(0xFFFFFFFF),
+                              color: const Color(0x161918FF),
                               borderRadius: BorderRadius.circular(6),
                             ),
                             child: Text(
                               'ID: ${component.id}',
                               style: const TextStyle(
-                                color: Color(0xFF555B60),
+                                color: Color(0xFFA6ACA2),
                                 fontSize: 11,
                               ),
                             ),
@@ -202,19 +202,19 @@ class ResultScreen extends StatelessWidget {
                       Text(
                         component.name,
                         style: const TextStyle(
-                          color: Color(0xFF16181A),
+                          color: Color(0xFFEEF0EA),
                           fontSize: 18,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
                       const SizedBox(height: 14),
-                      Container(height: 1, color: const Color(0xFFE5E6E2)),
+                      Container(height: 1, color: const Color(0xFF262B26)),
                       const SizedBox(height: 14),
 
                       const Text(
                         'Keterangan hasil:',
                         style: TextStyle(
-                          color: Color(0xFF555B60),
+                          color: Color(0xFFA6ACA2),
                           fontSize: 12.5,
                           fontWeight: FontWeight.w600,
                         ),
@@ -235,7 +235,7 @@ class ResultScreen extends StatelessWidget {
                           ],
                         ),
                         style: const TextStyle(
-                          color: Color(0xFF16181A),
+                          color: Color(0xFFEEF0EA),
                           fontSize: 13.5,
                           height: 1.4,
                         ),
@@ -260,8 +260,8 @@ class ResultScreen extends StatelessWidget {
                       );
                     },
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF16181A),
-                      foregroundColor: Colors.white,
+                      backgroundColor: const Color(0xFFEEF0EA),
+                      foregroundColor: const Color(0xFF101211),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
                       ),
@@ -283,8 +283,8 @@ class ResultScreen extends StatelessWidget {
                   child: OutlinedButton.icon(
                     onPressed: () => Navigator.pop(context),
                     style: OutlinedButton.styleFrom(
-                      foregroundColor: const Color(0xFF16181A),
-                      side: const BorderSide(color: Color(0xFF16181A)),
+                      foregroundColor: const Color(0xFFEEF0EA),
+                      side: const BorderSide(color: Color(0xFFEEF0EA)),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
                       ),

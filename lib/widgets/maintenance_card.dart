@@ -24,7 +24,7 @@ class MaintenanceCard extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: const Color(0xFF161918),
         borderRadius: BorderRadius.circular(10),
         border: Border.all(color: kBorder),
       ),

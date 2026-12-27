@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 
 /// Warna utama tampilan aplikasi.
-const kPrimary = Color(0xFF16181A);
-const kBackground = Color(0xFFFBFBFA);
-const kBorder = Color(0xFFE5E6E2);
-const kText = Color(0xFF16181A);
-const kMuted = Color(0xFF555B60);
-const kSoftBlue = Color(0xFFF1F2EE);
-const kDanger = Color(0xFFA32A22);
-const kSuccess = Color(0xFF5C940D);
+const kPrimary = Color(0xFFB7E332);
+const kBackground = Color(0xFF101211);
+const kBorder = Color(0xFF262B26);
+const kText = Color(0xFFEEF0EA);
+const kMuted = Color(0xFFA6ACA2);
+const kSoftBlue = Color(0xFF1D221D);
+const kDanger = Color(0xFFE5534B);
+const kSuccess = Color(0xFFB7E332);

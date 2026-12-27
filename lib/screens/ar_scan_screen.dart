@@ -15,20 +15,20 @@ class ARScanScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFFBFBFA),
+      backgroundColor: const Color(0xFF101211),
       appBar: AppBar(
-        backgroundColor: const Color(0xFFFFFFFF),
+        backgroundColor: const Color(0x161918FF),
         title: const Text(
           'Mode AR',
           style: TextStyle(
-            color: Color(0xFF16181A),
+            color: Color(0xFFEEF0EA),
             fontWeight: FontWeight.bold,
           ),
         ),
         leading: IconButton(
           icon: const Icon(
             Icons.arrow_back_ios_new_rounded,
-            color: Color(0xFF16181A),
+            color: Color(0xFFEEF0EA),
             size: 20,
           ),
           onPressed: () => Navigator.pop(context),
@@ -43,14 +43,14 @@ class ARScanScreen extends StatelessWidget {
               Icon(
                 Icons.view_in_ar_outlined,
                 size: 64,
-                color: Color(0xFF16181A),
+                color: Color(0xFFEEF0EA),
               ),
               SizedBox(height: 16),
               Text(
                 'Visualisasi AR belum tersedia',
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  color: Color(0xFF16181A),
+                  color: Color(0xFFEEF0EA),
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
                 ),
@@ -59,7 +59,7 @@ class ARScanScreen extends StatelessWidget {
               Text(
                 const ArService().unavailableReason,
                 textAlign: TextAlign.center,
-                style: TextStyle(color: Color(0xFF555B60), height: 1.45),
+                style: TextStyle(color: Color(0xFFA6ACA2), height: 1.45),
               ),
               SizedBox(height: 20),
               ElevatedButton(

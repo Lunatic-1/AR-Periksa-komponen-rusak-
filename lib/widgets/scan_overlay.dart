@@ -101,14 +101,14 @@ class _ScanOverlayState extends State<ScanOverlay>
                               gradient: const LinearGradient(
                                 colors: [
                                   Colors.transparent,
-                                  Color(0xFF16181A),
-                                  Color(0xFF16181A),
+                                  Color(0xFFEEF0EA),
+                                  Color(0xFFEEF0EA),
                                   Colors.transparent,
                                 ],
                               ),
                               boxShadow: [
                                 BoxShadow(
-                                  color: const Color(0xFF16181A)
+                                  color: const Color(0xFFEEF0EA)
                                       .withValues(alpha: 0.8),
                                   blurRadius: 10,
                                   spreadRadius: 2,
@@ -139,7 +139,7 @@ class _ScanOverlayState extends State<ScanOverlay>
                     color: Colors.black.withValues(alpha: 0.7),
                     borderRadius: BorderRadius.circular(20),
                     border: Border.all(
-                      color: const Color(0xFF16181A).withValues(alpha: 0.4),
+                      color: const Color(0xFFEEF0EA).withValues(alpha: 0.4),
                     ),
                   ),
                   child: Row(
@@ -149,7 +149,7 @@ class _ScanOverlayState extends State<ScanOverlay>
                         width: 8,
                         height: 8,
                         decoration: const BoxDecoration(
-                          color: Color(0xFF16181A),
+                          color: Color(0xFFEEF0EA),
                           shape: BoxShape.circle,
                         ),
                       ),
@@ -157,7 +157,7 @@ class _ScanOverlayState extends State<ScanOverlay>
                       Text(
                         widget.title,
                         style: const TextStyle(
-                          color: Color(0xFF16181A),
+                          color: Color(0xFFEEF0EA),
                           fontSize: 12,
                           fontWeight: FontWeight.bold,
                           letterSpacing: 1.2,
@@ -197,7 +197,7 @@ class _ReticlePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
-      ..color = const Color(0xFF16181A)
+      ..color = const Color(0xFFEEF0EA)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 3.5
       ..strokeCap = StrokeCap.round;

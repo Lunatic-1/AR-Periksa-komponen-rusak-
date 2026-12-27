@@ -89,7 +89,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 OutlinedButton(
                   onPressed: () => setState(() => _currentIndex = 1),
                   style: OutlinedButton.styleFrom(
-                    backgroundColor: Colors.white,
+                    backgroundColor: const Color(0xFF161918),
                   ),
                   child: const Text('Lihat Panduan SOP'),
                 ),
@@ -138,8 +138,9 @@ class _HomeScreenState extends State<HomeScreen> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: kPrimary,
+        color: const Color(0xFF161918),
         borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: kBorder),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -176,7 +177,7 @@ class _HomeScreenState extends State<HomeScreen> {
             onPressed: _openScanner,
             style: ElevatedButton.styleFrom(
               backgroundColor: const Color(0xFFB7E332),
-              foregroundColor: const Color(0xFF16181A),
+              foregroundColor: const Color(0xFFEEF0EA),
             ),
             child: const Text('Mulai Periksa Komponen'),
           ),
@@ -195,7 +196,7 @@ class _HomeScreenState extends State<HomeScreen> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: const Color(0xFF161918),
         borderRadius: BorderRadius.circular(8),
         border: Border.all(color: kBorder),
       ),
@@ -212,7 +213,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     child: Text(
                       '${i + 1}',
                       style: const TextStyle(
-                        color: Colors.white,
+                        color: Color(0xFF101211),
                         fontSize: 13,
                         fontWeight: FontWeight.bold,
                       ),
@@ -278,7 +279,7 @@ class _HomeScreenState extends State<HomeScreen> {
               return Container(
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: const Color(0xFF161918),
                   borderRadius: BorderRadius.circular(10),
                   border: Border.all(color: kBorder),
                 ),
@@ -338,7 +339,7 @@ class _SupportedRow extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: const Color(0xFF161918),
         borderRadius: BorderRadius.circular(10),
         border: Border.all(color: kBorder),
       ),
@@ -429,7 +430,7 @@ class _HistoryRow extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: const Color(0xFF161918),
         borderRadius: BorderRadius.circular(10),
         border: Border.all(color: kBorder),
       ),
